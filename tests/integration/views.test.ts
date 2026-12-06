@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { adminDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, createClientUser, createUser, defaultCompanyId, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 let staff: SupabaseClient
@@ -23,13 +23,14 @@ beforeAll(async () => {
   await makeAdmin(boss.id)
   staff = boss.db
 
-  const person = await createUser(uniqueEmail('client'))
+  const person = await createClientUser(uniqueEmail('client'))
   client = person.db
   const { data: row } = await db.from('clients').select().eq('user_id', person.id).single()
 
   const { data: project } = await db
     .from('projects')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: row!.id,
       reference: 'PRJ-2026-7001',
       name: 'Piscina con extras',
@@ -42,6 +43,7 @@ beforeAll(async () => {
   const { data: quote } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: row!.id,
       project_id: projectId,
       reference: 'Q-2026-7001',
@@ -86,13 +88,14 @@ beforeAll(async () => {
   // with no clients row at all: current_client_id() returns null for such
   // a user, so every view would return nothing regardless of whether the
   // ownership filter actually compares the right column.
-  const otherPerson = await createUser(uniqueEmail('other'))
+  const otherPerson = await createClientUser(uniqueEmail('other'))
   otherClient = otherPerson.db
   const { data: otherRow } = await db.from('clients').select().eq('user_id', otherPerson.id).single()
 
   const { data: otherProject } = await db
     .from('projects')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: otherRow!.id,
       reference: 'PRJ-2026-7002',
       name: 'Piscina de otro cliente',
@@ -105,6 +108,7 @@ beforeAll(async () => {
   const { data: otherQuote } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: otherRow!.id,
       project_id: otherProjectId,
       reference: 'Q-2026-7002',
@@ -135,7 +139,7 @@ beforeAll(async () => {
   // A separate customer (rather than reusing A's or B's) keeps this quote
   // out of the unfiltered client_quote_items queries above, so the existing
   // item counts and totals for A and B are undisturbed.
-  const roundingPerson = await createUser(uniqueEmail('rounding'))
+  const roundingPerson = await createClientUser(uniqueEmail('rounding'))
   roundingClient = roundingPerson.db
   const { data: roundingRow } = await db
     .from('clients')
@@ -146,6 +150,7 @@ beforeAll(async () => {
   const { data: roundingQuote } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: roundingRow!.id,
       reference: 'Q-2026-7003',
       title: 'Ajuste de redondeo',

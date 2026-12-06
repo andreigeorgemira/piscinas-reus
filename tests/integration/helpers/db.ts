@@ -60,7 +60,10 @@ export type CompanyRole = 'owner' | 'admin' | 'staff'
  * Fixtures that do not care which company they belong to land in it, and
  * resetDatabase keeps it.
  */
+let cachedDefaultCompany: string | null = null
+
 export async function defaultCompanyId(): Promise<string> {
+  if (cachedDefaultCompany) return cachedDefaultCompany
   const { data, error } = await adminDb()
     .from('companies')
     .select('id')
@@ -69,7 +72,8 @@ export async function defaultCompanyId(): Promise<string> {
     .limit(1)
     .single()
   if (error) throw error
-  return data.id as string
+  cachedDefaultCompany = data.id as string
+  return cachedDefaultCompany
 }
 
 /** A second (third, ...) company with its own settings row. */
@@ -82,6 +86,24 @@ export async function createCompany(tradeName = 'Talleres Vidal'): Promise<strin
     .insert({ company_id: data.id, trade_name: tradeName })
   if (settings.error) throw settings.error
   return data.id as string
+}
+
+/**
+ * A client with a portal account, made the way it happens in the product: a
+ * company writes the client record first, and the account that confirms the
+ * same address adopts it (handle_confirmed_user, 0021). Confirming an account
+ * creates no client record on its own.
+ */
+export async function createClientUser(
+  email: string,
+  companyId?: string,
+  fullName = 'Cliente de prueba',
+): Promise<{ id: string; db: SupabaseClient }> {
+  const { error } = await adminDb()
+    .from('clients')
+    .insert({ company_id: companyId ?? (await defaultCompanyId()), email, full_name: fullName })
+  if (error) throw error
+  return createUser(email)
 }
 
 /** Makes a user a member of a company. */

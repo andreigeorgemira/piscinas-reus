@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { adminDb, makeAdmin, uniqueEmail } from '../integration/helpers/db'
+import { adminDb, defaultCompanyId, makeAdmin, uniqueEmail } from '../integration/helpers/db'
 
 const password = 'test-password-123'
 const staffEmail = uniqueEmail('quotes-staff-e2e')
@@ -46,6 +46,7 @@ test.beforeAll(async () => {
   const { data: client, error: clientError } = await admin
     .from('clients')
     .insert({
+      company_id: await defaultCompanyId(),
       email: uniqueEmail('quotes-e2e-client'),
       full_name: clientName,
       phone: '977 00 11 22',

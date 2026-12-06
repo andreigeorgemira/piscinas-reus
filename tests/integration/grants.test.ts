@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { adminDb, anonDb, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, anonDb, defaultCompanyId, resetDatabase, uniqueEmail } from './helpers/db'
 
 // Postgres needs two independent yeses before a row is touched: a table
 // privilege and, when RLS is on, a policy (0010_table_grants.sql explains
@@ -37,8 +37,10 @@ describe('anonymous select is refused at the grant layer', () => {
   }
 })
 
-describe('anonymous insert is refused everywhere except leads', () => {
-  for (const table of BASE_TABLES.filter((t) => t !== 'leads')) {
+describe('anonymous insert is refused everywhere', () => {
+  // Leads included since 0021: a lead must belong to a company, and nothing
+  // in the product collects them from anonymous visitors yet.
+  for (const table of [...BASE_TABLES, 'companies', 'company_members', 'company_settings']) {
     it(`refuses insert on ${table}`, async () => {
       // The payload is empty on purpose. A privilege check runs before any
       // row is evaluated, so this must fail with 42501 regardless of which
@@ -49,25 +51,16 @@ describe('anonymous insert is refused everywhere except leads', () => {
       expect(error?.code).toBe('42501')
     })
   }
-})
 
-describe('leads: the one anonymous write in the system', () => {
-  it('accepts an anonymous insert', async () => {
+  it('refuses a fully formed lead naming a real company', async () => {
     const { error } = await anonDb()
       .from('leads')
       .insert({
+        company_id: await defaultCompanyId(),
         full_name: 'Visitante',
         email: uniqueEmail('visitor'),
-        message: 'Quiero presupuesto para una piscina de 8x4',
+        message: 'Quiero presupuesto',
       })
-    expect(error).toBeNull()
-  })
-
-  it('still refuses reading a lead back', async () => {
-    // anon has INSERT only, so `.insert(...).select()` cannot be used to
-    // read the row the request just wrote either - it hits this same wall.
-    const { data, error } = await anonDb().from('leads').select('*')
-    expect(data).toBeNull()
     expect(error?.code).toBe('42501')
   })
 })

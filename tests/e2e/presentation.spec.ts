@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { adminDb, makeAdmin, uniqueEmail } from '../integration/helpers/db'
+import { adminDb, defaultCompanyId, makeAdmin, uniqueEmail } from '../integration/helpers/db'
 
 /**
  * The company settings, VAT on a quote, and the "Presentación" view: groups
@@ -24,14 +24,14 @@ test.beforeAll(async () => {
 
   const { data: client, error: clientError } = await admin
     .from('clients')
-    .insert({ email: uniqueEmail('presentation-client-e2e'), full_name: `Familia Presentación ${runId}` })
+    .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('presentation-client-e2e'), full_name: `Familia Presentación ${runId}` })
     .select('id')
     .single()
   if (clientError) throw clientError
 
   const { data: quote, error } = await admin
     .from('quotes')
-    .insert({ client_id: client.id, title, reference, access_token: `token-presentacion-${runId}`, vat_rate: 21 })
+    .insert({ company_id: await defaultCompanyId(), client_id: client.id, title, reference, access_token: `token-presentacion-${runId}`, vat_rate: 21 })
     .select('id')
     .single()
   if (error) throw error

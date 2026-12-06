@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { listPriceBook, UNGROUPED_FILTER, UNGROUPED_NAME } from '@/lib/price-book/queries'
-import { adminDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, createUser, defaultCompanyId, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 // Left in module scope, not local to beforeAll, because later tasks in this
@@ -268,7 +268,7 @@ describe('price books', () => {
     const db = adminDb()
     const { data: second, error: bookError } = await db
       .from('price_books')
-      .insert({ name: `Segundo ${Date.now()}`, position: 50 })
+      .insert({ company_id: await defaultCompanyId(), name: `Segundo ${Date.now()}`, position: 50 })
       .select()
       .single()
     if (bookError) throw bookError
@@ -289,7 +289,7 @@ describe('price books', () => {
     const db = adminDb()
     const { data: second } = await db
       .from('price_books')
-      .insert({ name: `Códigos ${Date.now()}`, position: 51 })
+      .insert({ company_id: await defaultCompanyId(), name: `Códigos ${Date.now()}`, position: 51 })
       .select()
       .single()
 
@@ -313,7 +313,7 @@ describe('price books', () => {
     const db = adminDb()
     const { data: second } = await db
       .from('price_books')
-      .insert({ name: `Cruzado ${Date.now()}`, position: 52 })
+      .insert({ company_id: await defaultCompanyId(), name: `Cruzado ${Date.now()}`, position: 52 })
       .select()
       .single()
 
@@ -341,7 +341,7 @@ describe('price books', () => {
     const db = adminDb()
     const { data: doomed } = await db
       .from('price_books')
-      .insert({ name: `Efímero ${Date.now()}`, position: 53 })
+      .insert({ company_id: await defaultCompanyId(), name: `Efímero ${Date.now()}`, position: 53 })
       .select()
       .single()
 
@@ -524,7 +524,7 @@ describe('deleting a price book item', () => {
 
     const { data: client, error: clientError } = await db
       .from('clients')
-      .insert({ email: uniqueEmail('provenance'), full_name: 'Cliente Provenance' })
+      .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('provenance'), full_name: 'Cliente Provenance' })
       .select()
       .single()
     if (clientError) throw clientError
@@ -547,6 +547,7 @@ describe('deleting a price book item', () => {
     const { data: quote, error: quoteError } = await db
       .from('quotes')
       .insert({
+        company_id: await defaultCompanyId(),
         client_id: client!.id,
         reference: 'Q-2026-9001',
         title: 'Provenance',
@@ -602,7 +603,7 @@ describe('deleting a price book item', () => {
 
     const { data: client, error: clientError } = await db
       .from('clients')
-      .insert({ email: uniqueEmail('provenance-smuggle'), full_name: 'Cliente Provenance Smuggle' })
+      .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('provenance-smuggle'), full_name: 'Cliente Provenance Smuggle' })
       .select()
       .single()
     if (clientError) throw clientError
@@ -625,6 +626,7 @@ describe('deleting a price book item', () => {
     const { data: quote, error: quoteError } = await db
       .from('quotes')
       .insert({
+        company_id: await defaultCompanyId(),
         client_id: client!.id,
         reference: 'Q-2026-9002',
         title: 'Provenance smuggle',

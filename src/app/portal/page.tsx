@@ -77,7 +77,10 @@ export default async function PortalHomePage() {
                     className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                   >
                     <span className="flex min-w-48 flex-1 flex-col gap-0.5">
-                      <span className="num text-xs text-muted">{quote.reference}</span>
+                      <span className="truncate text-xs text-muted">
+                        <span className="num">{quote.reference}</span>
+                        {quote.companyName ? ` · ${quote.companyName}` : null}
+                      </span>
                       <span className="text-sm font-medium text-ink">{quote.title}</span>
                     </span>
                     <span className="flex flex-col gap-0.5 sm:w-44">
@@ -118,7 +121,10 @@ export default async function PortalHomePage() {
                   className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-line-soft px-5 py-4 last:border-0"
                 >
                   <span className="flex min-w-48 flex-1 flex-col gap-0.5">
-                    <span className="num text-xs text-muted">{project.reference}</span>
+                    <span className="truncate text-xs text-muted">
+                      <span className="num">{project.reference}</span>
+                      {project.companyName ? ` · ${project.companyName}` : null}
+                    </span>
                     <span className="text-sm font-medium text-ink">{project.name}</span>
                   </span>
                   <span className="flex flex-col gap-0.5 sm:w-44">

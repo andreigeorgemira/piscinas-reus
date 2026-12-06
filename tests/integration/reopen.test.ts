@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { adminDb, anonDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, anonDb, createUser, defaultCompanyId, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 
 /**
  * What 0016_reopen_forgets_the_answer.sql promises: a quote that goes back to
@@ -19,7 +19,7 @@ const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 async function sentQuote(title: string): Promise<{ id: string; token: string; extraId: string }> {
   const { data, error } = await staff
     .from('quotes')
-    .insert({ client_id: clientId, title })
+    .insert({ company_id: await defaultCompanyId(), client_id: clientId, title })
     .select('id')
     .single()
   if (error) throw error
@@ -61,7 +61,7 @@ beforeAll(async () => {
 
   const { data, error } = await adminDb()
     .from('clients')
-    .insert({ email: uniqueEmail('reopen-client'), full_name: 'Familia Ribas' })
+    .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('reopen-client'), full_name: 'Familia Ribas' })
     .select('id')
     .single()
   if (error) throw error

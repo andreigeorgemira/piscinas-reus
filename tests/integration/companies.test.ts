@@ -262,14 +262,16 @@ describe('memberships', () => {
     await addMember(companyA, member.id, 'staff')
   })
 
-  it('shows a member their own membership and nobody else', async () => {
+  it('shows a member the members of their company and nobody from another', async () => {
     const other = await createUser(uniqueEmail('otro'))
     await addMember(companyB, other.id, 'owner')
 
-    const { data, error } = await member.db.from('company_members').select('company_id, role')
+    const { data, error } = await member.db.from('company_members').select('company_id, user_id')
 
     expect(error).toBeNull()
-    expect(data).toEqual([{ company_id: companyA, role: 'staff' }])
+    expect((data ?? []).every((row) => row.company_id === companyA)).toBe(true)
+    expect((data ?? []).some((row) => row.user_id === member.id)).toBe(true)
+    expect((data ?? []).some((row) => row.user_id === other.id)).toBe(false)
   })
 
   it('shows a member the companies they belong to and no other', async () => {
@@ -304,11 +306,11 @@ describe('memberships', () => {
     expect(after?.role).toBe('staff')
   })
 
-  it('makes every admin of the old single-company world a member of the default company', async () => {
+  it('makes a test admin an admin member of the default company', async () => {
     const staff = await createUser(uniqueEmail('staff'))
     await makeAdmin(staff.id)
 
-    const { data } = await staff.db.from('company_members').select('role')
+    const { data } = await staff.db.from('company_members').select('role').eq('user_id', staff.id)
 
     expect(data).toEqual([{ role: 'admin' }])
   })

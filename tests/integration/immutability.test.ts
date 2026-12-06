@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { adminDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, createUser, defaultCompanyId, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 let staff: SupabaseClient
@@ -22,7 +22,7 @@ beforeAll(async () => {
 
   const { data: client, error: clientError } = await db
     .from('clients')
-    .insert({ email: uniqueEmail('frozen'), full_name: 'Cliente' })
+    .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('frozen'), full_name: 'Cliente' })
     .select()
     .single()
   if (clientError) throw clientError
@@ -30,6 +30,7 @@ beforeAll(async () => {
   const { data: sent, error: sentError } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: client!.id,
       reference: 'Q-2026-5001',
       title: 'Enviado',
@@ -43,6 +44,7 @@ beforeAll(async () => {
   const { data: draft, error: draftError } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: client!.id,
       reference: 'Q-2026-5002',
       title: 'Borrador',
@@ -59,6 +61,7 @@ beforeAll(async () => {
   const { data: draftTwo, error: draftTwoError } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: client!.id,
       reference: 'Q-2026-5004',
       title: 'Borrador destino',
@@ -72,6 +75,7 @@ beforeAll(async () => {
   const { data: accepted, error: acceptedError } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: client!.id,
       reference: 'Q-2026-5003',
       title: 'Aceptado',

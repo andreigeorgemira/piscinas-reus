@@ -1,12 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import {
-  adminDb,
-  anonDb,
-  createUser,
-  makeAdmin,
-  resetDatabase,
-  uniqueEmail,
-} from './helpers/db'
+import { adminDb, anonDb, createClientUser, createUser, defaultCompanyId, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 let staff: SupabaseClient
@@ -27,8 +20,8 @@ beforeAll(async () => {
   await makeAdmin(boss.id)
   staff = boss.db
 
-  const a = await createUser(uniqueEmail('clienta'))
-  const b = await createUser(uniqueEmail('clientb'))
+  const a = await createClientUser(uniqueEmail('clienta'))
+  const b = await createClientUser(uniqueEmail('clientb'))
   clientA = a.db
   clientB = b.db
 
@@ -43,6 +36,7 @@ beforeAll(async () => {
   const { data: sent } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: clientAId,
       reference: 'Q-2026-8001',
       title: 'Piscina de A',
@@ -56,6 +50,7 @@ beforeAll(async () => {
   const { data: draft } = await db
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: clientAId,
       reference: 'Q-2026-8002',
       title: 'Borrador de A',
@@ -247,13 +242,15 @@ describe('price book', () => {
 })
 
 describe('leads table', () => {
-  it('accepts an anonymous submission', async () => {
+  it('refuses an anonymous submission until companies have forms of their own', async () => {
+    // 0021: a lead belongs to a company, and nothing collects them yet.
     const { error } = await anonDb().from('leads').insert({
+      company_id: await defaultCompanyId(),
       full_name: 'Visitante',
       email: uniqueEmail('visitor'),
       message: 'Quiero presupuesto para una piscina de 8x4',
     })
-    expect(error).toBeNull()
+    expect(error?.code).toBe('42501')
   })
 
   it('does not let anonymous callers read leads back', async () => {
@@ -267,13 +264,22 @@ describe('leads table', () => {
     expect(error?.code).toBe('42501')
   })
 
-  it('lets an admin read leads', async () => {
+  it("lets staff read their company's leads", async () => {
+    const { error: insertError } = await staff.from('leads').insert({
+      company_id: await defaultCompanyId(),
+      full_name: 'Llamada',
+      email: uniqueEmail('lead-staff'),
+      source: 'phone',
+    })
+    expect(insertError).toBeNull()
+
     const { data } = await staff.from('leads').select('id')
     expect(data!.length).toBeGreaterThanOrEqual(1)
   })
 
   it('rejects an anonymous submission that sets status directly', async () => {
     const { error } = await anonDb().from('leads').insert({
+      company_id: await defaultCompanyId(),
       full_name: 'Visitante',
       email: uniqueEmail('visitor-discarded'),
       message: 'Intento de saltarse la triage',
@@ -284,6 +290,7 @@ describe('leads table', () => {
 
   it('rejects an anonymous submission that attributes itself to a client', async () => {
     const { error } = await anonDb().from('leads').insert({
+      company_id: await defaultCompanyId(),
       full_name: 'Visitante',
       email: uniqueEmail('visitor-attributed'),
       message: 'Intento de vincularse a un cliente existente',

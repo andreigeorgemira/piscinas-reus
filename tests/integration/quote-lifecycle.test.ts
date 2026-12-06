@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { adminDb, anonDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, anonDb, createUser, defaultCompanyId, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 /**
@@ -23,7 +23,7 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/
 async function newQuote(title: string): Promise<{ id: string; reference: string; token: string }> {
   const { data, error } = await staff
     .from('quotes')
-    .insert({ client_id: clientId, title })
+    .insert({ company_id: await defaultCompanyId(), client_id: clientId, title })
     .select('id, reference, access_token')
     .single()
   if (error) throw error
@@ -46,6 +46,7 @@ beforeAll(async () => {
   const { data, error } = await adminDb()
     .from('clients')
     .insert({
+      company_id: await defaultCompanyId(),
       email: uniqueEmail('lifecycle'),
       full_name: 'Familia Soler',
       address: 'Camí de la Pedrera 12',
@@ -209,7 +210,7 @@ describe('a quote with no client', () => {
     // price is quoted before anybody has taken a name down.
     const { data, error } = await staff
       .from('quotes')
-      .insert({ title: 'Llamada sin nombre' })
+      .insert({ company_id: await defaultCompanyId(), title: 'Llamada sin nombre' })
       .select('id, reference, client_id')
       .single()
 
@@ -221,7 +222,7 @@ describe('a quote with no client', () => {
   it('can be sent and rejected, but not accepted', async () => {
     const { data } = await staff
       .from('quotes')
-      .insert({ title: 'Sin cliente, enviada' })
+      .insert({ company_id: await defaultCompanyId(), title: 'Sin cliente, enviada' })
       .select('id')
       .single()
     const quoteId = data!.id
@@ -248,7 +249,7 @@ describe('a quote with no client', () => {
   it('is invisible to a signed-in customer, like every quote that is not theirs', async () => {
     const { data } = await staff
       .from('quotes')
-      .insert({ title: 'Sin cliente, ajena' })
+      .insert({ company_id: await defaultCompanyId(), title: 'Sin cliente, ajena' })
       .select('id')
       .single()
     await staff.rpc('set_quote_status', { p_quote_id: data!.id, p_status: 'sent' })

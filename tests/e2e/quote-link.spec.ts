@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { adminDb, makeAdmin, uniqueEmail } from '../integration/helpers/db'
+import { adminDb, defaultCompanyId, makeAdmin, uniqueEmail } from '../integration/helpers/db'
 
 const password = 'test-password-123'
 const staffEmail = uniqueEmail('link-staff-e2e')
@@ -30,6 +30,7 @@ async function seedQuote(options: {
   const { data, error } = await admin
     .from('quotes')
     .insert({
+      company_id: await defaultCompanyId(),
       client_id: clientId,
       title: options.title,
       reference: options.reference,
@@ -99,6 +100,7 @@ test.beforeAll(async () => {
   const { data: client, error } = await admin
     .from('clients')
     .insert({
+      company_id: await defaultCompanyId(),
       email: uniqueEmail('link-client'),
       full_name: clientName,
       address: 'Camí de la Pedrera 12',
