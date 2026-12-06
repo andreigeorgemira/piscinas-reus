@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
+import { getProductName } from "@/lib/env";
 import { ThemeScript } from "./theme";
 
 // The interface face: a grotesque with a little warmth in it, narrow enough
@@ -29,9 +30,9 @@ export const metadata: Metadata = {
   // Every page sets its own title; the template is what turns "Tarifario"
   // into a browser tab a staff member with six tabs open can tell apart.
   // The company's own name is added by the layouts that can read it (the admin
-  // panel); here, with nothing read yet, the title stays the page's own.
+  // panel); here, with no company in context, the default is the product's.
   title: {
-    default: "Presupuestos",
+    default: getProductName(),
     template: "%s",
   },
   description: "Tarifarios, presupuestos y firma del cliente.",

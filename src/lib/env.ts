@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DEFAULT_PRODUCT_NAME, PRODUCT_NAME_MAX_LENGTH } from './product'
 
 /**
  * Next.js inlines `process.env.NEXT_PUBLIC_*` at build time only when it is
@@ -57,4 +58,22 @@ export function getSiteUrl() {
   const parsed = siteSchema.safeParse({ SITE_URL: process.env.SITE_URL })
   if (!parsed.success) format(parsed.error)
   return parsed.data.SITE_URL
+}
+
+/**
+ * The product's name, from NEXT_PUBLIC_PRODUCT_NAME or the default in
+ * src/lib/product.ts. Spelled out as a literal member expression so Next
+ * inlines it into the browser bundle too. Unset or blank means the default;
+ * a name too long to fit a tab is a configuration mistake and fails loudly.
+ */
+const productSchema = z.object({
+  NEXT_PUBLIC_PRODUCT_NAME: z.string().trim().max(PRODUCT_NAME_MAX_LENGTH),
+})
+
+export function getProductName(): string {
+  const parsed = productSchema.safeParse({
+    NEXT_PUBLIC_PRODUCT_NAME: process.env.NEXT_PUBLIC_PRODUCT_NAME ?? '',
+  })
+  if (!parsed.success) format(parsed.error)
+  return parsed.data.NEXT_PUBLIC_PRODUCT_NAME || DEFAULT_PRODUCT_NAME
 }

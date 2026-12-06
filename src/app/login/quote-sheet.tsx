@@ -8,8 +8,10 @@ import { BrandMark } from '@/components/ui/brand-mark'
  * app quotes for any trade, so the lines are ones every trade bills -- labour,
  * materials, travel -- and the arithmetic holds: a sheet whose sums do not add
  * up would be the one detail someone who writes quotes notices. Decorative
- * only: the page marks it aria-hidden.
+ * only: the page marks it aria-hidden. The letterhead is a made-up business,
+ * because the sign-in screen belongs to no company in particular.
  */
+const SAMPLE_COMPANY = 'Vidal e Hijos'
 const LINES = [
   { name: 'Mano de obra', qty: '24 h', amount: '840,00 €' },
   { name: 'Materiales', qty: '1 lote', amount: '1.250,00 €' },
@@ -28,13 +30,13 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
   )
 }
 
-export function QuoteSheet({ tradeName }: { tradeName: string }) {
+export function QuoteSheet() {
   return (
     <div className="flex w-full max-w-[460px] flex-col gap-5 rounded-lg border border-line bg-surface p-8 shadow-paper">
       <div className="flex items-start justify-between gap-4">
         <span className="flex items-center gap-2.5">
-          <BrandMark name={tradeName} size="sm" />
-          <span className="text-sm font-medium text-ink">{tradeName}</span>
+          <BrandMark name={SAMPLE_COMPANY} size="sm" />
+          <span className="text-sm font-medium text-ink">{SAMPLE_COMPANY}</span>
         </span>
         <span className="flex flex-col items-end">
           <span className="text-xs text-muted">Presupuesto</span>
