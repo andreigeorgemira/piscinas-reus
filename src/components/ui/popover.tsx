@@ -26,7 +26,7 @@ export function PopoverContent({
         side={side}
         sideOffset={6}
         collisionPadding={12}
-        className={`z-50 rounded-lg border border-line bg-surface p-1 text-sm text-ink shadow-pop ${className}`}
+        className={`z-50 rounded-xl border border-line bg-surface p-1 text-sm text-ink shadow-pop ${className}`}
       >
         {children}
       </PopoverPrimitive.Content>
@@ -52,11 +52,11 @@ export function PopoverItem({
     <button
       type={type}
       onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
+      className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
         danger ? 'text-danger hover:bg-danger-soft' : 'text-ink hover:bg-surface-hover'
       }`}
     >
-      <span className="flex size-4 shrink-0 items-center justify-center">{icon}</span>
+      <span className={`flex size-4 shrink-0 items-center justify-center ${danger ? '' : 'text-muted'}`}>{icon}</span>
       {children}
     </button>
   )

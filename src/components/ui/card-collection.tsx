@@ -16,15 +16,25 @@ export function CardCollection({
   empty?: ReactNode
   children?: ReactNode
 }) {
+  /*
+   * Empty, the frame is as tall as the line that explains why, rather than a
+   * well stretched over the whole screen with one sentence in the middle.
+   */
+  if (empty) {
+    return (
+      <div className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+        {toolbar}
+        <div className="flex justify-center">{empty}</div>
+        {footer}
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       {toolbar}
-      <div className="relative min-h-0 flex-1 overflow-y-auto bg-surface-sunk/60 p-3 md:p-4">
-        {empty ? (
-          <div className="flex h-full items-center justify-center">{empty}</div>
-        ) : (
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{children}</ul>
-        )}
+      <div className="relative min-h-0 flex-1 overflow-y-auto bg-surface-sunk/60 p-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{children}</ul>
       </div>
       {footer}
     </div>

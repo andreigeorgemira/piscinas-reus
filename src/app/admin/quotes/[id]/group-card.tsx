@@ -11,6 +11,13 @@ import { addSectionLine } from './actions'
 import { BoardRow } from './board-row'
 
 /**
+ * The column names, said quietly. They repeat on every open group -- each card
+ * is its own table, so each keeps its own headers for whoever reads it cell by
+ * cell -- and at full weight the repetition was most of what the eye saw.
+ */
+const HEAD_CLASS = 'h-8 border-b border-line-soft px-3 text-xs font-normal text-muted'
+
+/**
  * One group of the board: the catalogue's group, the quote's lines in it, and
  * the way to write a line that belongs to it and to no catalogue.
  *
@@ -83,7 +90,7 @@ export function GroupCard({
       }`}
     >
       <div
-        className={`flex h-11 items-center gap-2.5 px-3 ${open ? 'border-b border-line-soft' : ''}`}
+        className={`flex h-11 items-center gap-2 pr-3 pl-2 ${open ? 'border-b border-line-soft' : ''}`}
       >
         <button
           type="button"
@@ -92,12 +99,12 @@ export function GroupCard({
           className="flex size-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
         >
           <svg
-            width="13"
-            height="13"
+            width="14"
+            height="14"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.9"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
@@ -108,18 +115,22 @@ export function GroupCard({
           <span className="sr-only">{open ? `Plegar ${section.name}` : `Desplegar ${section.name}`}</span>
         </button>
 
-        <h2 id={headingId} className="text-sm font-semibold -tracking-[0.005em]">
-          {section.name}
+        {/* The cut is on an inner span: globals.css balances every <h2>, and
+            that wins over a `truncate` on the heading itself. */}
+        <h2 id={headingId} className="min-w-0 text-base font-medium text-ink" title={section.name}>
+          <span className="block truncate">{section.name}</span>
         </h2>
 
+        {/* Counts, not badges: the line count takes the accent because it
+            counts the rows the accent edge marks below. */}
         {section.lineCount > 0 ? (
-          <span className="num rounded-full bg-accent-soft px-2 text-[10px] font-medium text-accent">
+          <span className="num shrink-0 text-xs text-accent">
             {section.lineCount === 1 ? '1 línea' : `${section.lineCount} líneas`}
           </span>
         ) : null}
 
         {section.fromBook ? (
-          <span className="num text-xs text-faint">
+          <span className="num shrink-0 text-xs text-muted max-sm:hidden">
             {section.conceptCount === 1 ? '1 concepto' : `${section.conceptCount} conceptos`}
           </span>
         ) : (
@@ -129,61 +140,66 @@ export function GroupCard({
             purpose -- a line that disappears when the book selector changes
             reads as a line somebody deleted.
           */
-          <span className="rounded-full border border-line bg-surface-sunk px-2 text-[10px] text-muted">
-            fuera de este tarifario
-          </span>
+          <span className="shrink-0 text-xs text-muted">fuera de este tarifario</span>
         )}
 
-        <span className="num ml-auto text-sm font-medium">
-          {section.subtotal > 0 ? formatEuros(section.subtotal) : ''}
-        </span>
+        {/* The printed quote's dotted leader, only where there is an amount to
+            lead to: a group the quote does not use ends in nothing. */}
+        {section.subtotal > 0 ? (
+          <>
+            <span aria-hidden="true" className="leader" />
+            <span className="num shrink-0 text-sm font-medium text-ink">
+              {formatEuros(section.subtotal)}
+            </span>
+          </>
+        ) : null}
       </div>
 
       {open ? (
         <>
-          <table className="w-full min-w-[46rem] table-fixed border-collapse text-sm">
+          <table className="w-full min-w-240 table-fixed border-collapse text-sm">
             <colgroup>
               <col className="w-11" />
-              <col className="w-20" />
+              <col className="w-24" />
               <col />
               <col className="w-32" />
-              <col className="w-24" />
-              <col className="w-16" />
+              <col className="w-32" />
+              <col className="w-20" />
               <col className="w-28" />
               <col className="w-20" />
-              <col className="w-16" />
+              <col className="w-20" />
             </colgroup>
             <thead>
               <tr>
-                <th scope="col" className="border-b border-line-soft px-3 py-1.5">
+                <th scope="col" className={HEAD_CLASS}>
                   <span className="sr-only">En el presupuesto</span>
                 </th>
-                <th scope="col" className="border-b border-line-soft px-3 py-1.5 text-left text-2xs font-medium tracking-[0.05em] text-faint uppercase">
+                <th scope="col" className={`${HEAD_CLASS} text-left`}>
                   Código
                 </th>
-                <th scope="col" className="border-b border-line-soft px-3 py-1.5 text-left text-2xs font-medium tracking-[0.05em] text-faint uppercase">
+                <th scope="col" className={`${HEAD_CLASS} text-left`}>
                   Concepto
                 </th>
-                <th scope="col" className="border-b border-line-soft px-3 py-1.5 text-right text-2xs font-medium tracking-[0.05em] text-faint uppercase">
+                <th scope="col" className={`${HEAD_CLASS} text-right`}>
                   Cantidad
                 </th>
-                <th scope="col" className="border-b border-line-soft px-3 py-1.5 text-right text-2xs font-medium tracking-[0.05em] text-faint uppercase">
+                <th scope="col" className={`${HEAD_CLASS} text-right`}>
                   Precio
                 </th>
-                <th scope="col" className="border-b border-line-soft px-3 py-1.5 text-right text-2xs font-medium tracking-[0.05em] text-faint uppercase">
+                <th scope="col" className={`${HEAD_CLASS} text-right`}>
                   Dto.
                 </th>
-                <th scope="col" className="border-b border-line-soft px-3 py-1.5 text-right text-2xs font-medium tracking-[0.05em] text-faint uppercase">
+                <th scope="col" className={`${HEAD_CLASS} text-right`}>
                   Importe
                 </th>
                 <th
                   scope="col"
                   title="Un extra opcional queda fuera del total hasta que el cliente lo marca"
-                  className="border-b border-line-soft px-3 py-1.5 text-center text-2xs font-medium tracking-[0.05em] text-faint uppercase"
+                  className={`${HEAD_CLASS} text-center`}
                 >
                   Opcional
                 </th>
-                <th scope="col" className="border-b border-line-soft px-3 py-1.5">
+                <th scope="col" className={HEAD_CLASS}>
                   <span className="sr-only">Acciones</span>
                 </th>
               </tr>
@@ -207,7 +223,7 @@ export function GroupCard({
 
           {editable ? (
             adding ? (
-              <div className="flex flex-col gap-1 border-t border-dashed border-accent/40 bg-accent-soft/50 px-3 py-2.5">
+              <div className="flex flex-col gap-2 border-t border-dashed border-accent/40 bg-accent-soft/50 px-3 py-3">
                 <form
                   action={formAction}
                   onReset={(event) => event.preventDefault()}
@@ -226,7 +242,7 @@ export function GroupCard({
                   />
                   <input type="hidden" name="discount_pct" value="0" />
 
-                  <label htmlFor={nameId} className="flex flex-col gap-1 text-2xs text-muted">
+                  <label htmlFor={nameId} className="flex flex-col gap-1 text-xs text-muted">
                     Concepto
                     <input
                       key={`name-${fieldsKey}`}
@@ -239,7 +255,7 @@ export function GroupCard({
                     />
                   </label>
 
-                  <label htmlFor={unitId} className="flex flex-col gap-1 text-2xs text-muted">
+                  <label htmlFor={unitId} className="flex flex-col gap-1 text-xs text-muted">
                     Ud.
                     <select id={unitId} name="unit" defaultValue="lot" className={`${FIELD_CLASS} h-7`}>
                       {UNIT_TYPES.map((unit) => (
@@ -250,7 +266,7 @@ export function GroupCard({
                     </select>
                   </label>
 
-                  <label htmlFor={quantityId} className="flex flex-col gap-1 text-2xs text-muted">
+                  <label htmlFor={quantityId} className="flex flex-col gap-1 text-xs text-muted">
                     Cantidad
                     <input
                       key={`quantity-${fieldsKey}`}
@@ -262,7 +278,7 @@ export function GroupCard({
                     />
                   </label>
 
-                  <label htmlFor={priceId} className="flex flex-col gap-1 text-2xs text-muted">
+                  <label htmlFor={priceId} className="flex flex-col gap-1 text-xs text-muted">
                     Precio
                     <input
                       key={`price-${fieldsKey}`}
@@ -274,7 +290,7 @@ export function GroupCard({
                     />
                   </label>
 
-                  <label htmlFor={costId} className="flex flex-col gap-1 text-2xs text-muted">
+                  <label htmlFor={costId} className="flex flex-col gap-1 text-xs text-muted">
                     Coste
                     <input
                       key={`cost-${fieldsKey}`}
@@ -315,23 +331,22 @@ export function GroupCard({
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="flex w-full items-center gap-2 border-t border-dashed border-line px-3 py-2 text-left text-xs text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                className="flex h-10 w-full items-center gap-2 border-t border-dashed border-line px-3 text-left text-xs text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
-                <span className="flex size-4 items-center justify-center rounded border border-dashed border-line text-faint">
-                  <svg
-                    width="9"
-                    height="9"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M8 3.4v9.2M3.4 8h9.2" />
-                  </svg>
-                </span>
-                Línea libre en {section.name}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path d="M8 3.4v9.2M3.4 8h9.2" />
+                </svg>
+                <span className="truncate">Línea libre en {section.name}</span>
               </button>
             )
           ) : null}

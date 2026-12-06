@@ -9,16 +9,16 @@
  */
 
 const BUTTON_BASE =
-  'inline-flex items-center gap-1.5 rounded-md border text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60'
+  'inline-flex items-center justify-center gap-1.5 rounded-md border font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60'
 
-export const BUTTON_CLASS = `${BUTTON_BASE} h-7 border-line bg-surface px-2.5 text-ink-soft hover:bg-surface-hover`
+export const BUTTON_CLASS = `${BUTTON_BASE} h-7 border-line bg-surface px-2.5 text-xs text-ink-soft hover:bg-surface-hover`
 
-export const PRIMARY_BUTTON_CLASS = `${BUTTON_BASE} h-7 border-primary bg-primary px-2.5 text-primary-ink hover:border-primary-hover hover:bg-primary-hover`
+export const PRIMARY_BUTTON_CLASS = `${BUTTON_BASE} h-7 border-primary bg-primary px-2.5 text-xs text-primary-ink hover:border-primary-hover hover:bg-primary-hover`
 
 /** The page header sits taller than the table, so its controls do too. */
-export const HEADER_BUTTON_CLASS = `${BUTTON_BASE} h-9 rounded-lg border-line bg-surface px-3 text-ink-soft hover:bg-surface-hover`
+export const HEADER_BUTTON_CLASS = `${BUTTON_BASE} h-9 rounded-lg border-line bg-surface px-3.5 text-sm text-ink shadow-card hover:bg-surface-hover`
 
-export const HEADER_PRIMARY_BUTTON_CLASS = `${BUTTON_BASE} h-9 rounded-lg border-primary bg-primary px-3.5 text-primary-ink shadow-card hover:border-primary-hover hover:bg-primary-hover`
+export const HEADER_PRIMARY_BUTTON_CLASS = `${BUTTON_BASE} h-9 rounded-lg border-primary bg-primary px-3.5 text-sm text-primary-ink shadow-card hover:border-primary-hover hover:bg-primary-hover`
 
 /** A square button carrying only an icon. Its name lives on aria-label. */
 export const ICON_BUTTON_CLASS =

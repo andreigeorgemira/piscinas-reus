@@ -1,9 +1,9 @@
 import { initialsOf } from '@/lib/settings/brand'
 
 const SIZES = {
-  sm: 'size-7 rounded-md text-[11px]',
-  md: 'size-9 rounded-xl text-xs',
-  lg: 'size-10 rounded-xl text-sm',
+  sm: 'size-7 rounded-md text-2xs',
+  md: 'size-9 rounded-lg text-xs',
+  lg: 'size-10 rounded-lg text-sm',
 } as const
 
 /**
@@ -30,7 +30,7 @@ export function BrandMark({
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center font-semibold tracking-[0.02em] ${TONES[tone]} ${SIZES[size]}`}
+      className={`flex shrink-0 items-center justify-center font-medium ${TONES[tone]} ${SIZES[size]}`}
     >
       {initialsOf(name)}
     </span>

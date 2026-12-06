@@ -71,7 +71,7 @@ export function DataTable({
                 <th
                   key={column.key}
                   scope="col"
-                  className={`sticky top-0 z-10 border-b border-line bg-surface px-3 py-2 text-2xs font-medium tracking-[0.05em] text-muted uppercase ${
+                  className={`sticky top-0 z-10 border-b border-line bg-surface px-3 py-2.5 text-xs font-medium whitespace-nowrap text-muted ${
                     column.align === 'right' ? 'text-right' : 'text-left'
                   }`}
                 >
@@ -108,7 +108,7 @@ export function TableEmpty({
   children?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-5 py-16 text-center">
+    <div className="flex flex-col items-center gap-2 px-5 py-8 text-center">
       {icon ? <span className="text-faint">{icon}</span> : null}
       <p className="text-sm text-muted">{message}</p>
       {children}

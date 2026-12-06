@@ -10,7 +10,13 @@ import { ClientPicker, type PickedClient } from './client-picker'
 import { VatField } from './vat-field'
 
 const FIELD_CLASS =
-  'h-9 rounded-md border bg-surface px-2.5 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
+  'h-9 rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
+
+const SECONDARY_BUTTON_CLASS =
+  'flex h-9 items-center rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+
+const PRIMARY_BUTTON_CLASS =
+  'flex h-9 items-center rounded-lg border border-primary bg-primary px-3.5 text-sm font-medium text-primary-ink transition-colors hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60'
 
 /**
  * The three things a quote needs before it can be opened, and no more.
@@ -49,14 +55,12 @@ export function NewQuoteDialog({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] data-[state=open]:animate-[overlay-in_160ms_ease-out]" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-5 shadow-pop">
-          <DialogPrimitive.Title className="text-base font-semibold">
-            Nuevo presupuesto
-          </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="pt-1 text-xs text-muted">
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-6 shadow-pop">
+          <DialogPrimitive.Title className="display text-xl text-ink">Nuevo presupuesto</DialogPrimitive.Title>
+          <DialogPrimitive.Description className="pt-1 text-sm text-muted">
             {client
               ? `Para ${client.fullName}. La referencia la pone la base de datos.`
-              : 'La referencia la pone la base de datos al crearlo.'}
+              : 'La referencia la pone la base de datos al crearlo'}
           </DialogPrimitive.Description>
 
           {/*
@@ -91,7 +95,7 @@ function QuoteForm({
   const fields = state.fields ?? {}
 
   return (
-    <form action={formAction} className="flex flex-col gap-3 pt-4">
+    <form action={formAction} className="flex flex-col gap-4 pt-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor={titleId} className="text-xs font-medium">
           Título
@@ -113,7 +117,7 @@ function QuoteForm({
           className={`${FIELD_CLASS} ${fields.title ? 'border-danger' : 'border-line'}`}
         />
         {fields.title ? (
-          <p id={`${titleId}-error`} className="text-2xs text-danger">
+          <p id={`${titleId}-error`} className="text-xs text-danger">
             {fields.title}
           </p>
         ) : null}
@@ -125,7 +129,7 @@ function QuoteForm({
         <ClientPicker clients={clients ?? []} error={fields.clientId} />
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={startId} className="text-xs font-medium">
             Inicio previsto
@@ -140,7 +144,7 @@ function QuoteForm({
             className={`${FIELD_CLASS} num ${fields.startDatePlanned ? 'border-danger' : 'border-line'}`}
           />
           {fields.startDatePlanned ? (
-            <p className="text-2xs text-danger">{fields.startDatePlanned}</p>
+            <p className="text-xs text-danger">{fields.startDatePlanned}</p>
           ) : null}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -156,7 +160,7 @@ function QuoteForm({
             aria-invalid={fields.validUntil ? true : undefined}
             className={`${FIELD_CLASS} num ${fields.validUntil ? 'border-danger' : 'border-line'}`}
           />
-          {fields.validUntil ? <p className="text-2xs text-danger">{fields.validUntil}</p> : null}
+          {fields.validUntil ? <p className="text-xs text-danger">{fields.validUntil}</p> : null}
         </div>
       </div>
 
@@ -176,24 +180,17 @@ function QuoteForm({
         </p>
       ) : null}
 
-      <div className="flex items-center gap-2 pt-1">
-        <span className="text-2xs text-faint">
+      <div className="flex items-center gap-2 pt-2">
+        <span className="text-xs text-muted">
           <span className="text-danger">*</span> obligatorio
         </span>
         <div className="ml-auto flex gap-2">
           <DialogPrimitive.Close asChild>
-            <button
-              type="button"
-              className="flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink-soft hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
+            <button type="button" className={SECONDARY_BUTTON_CLASS}>
               Cancelar
             </button>
           </DialogPrimitive.Close>
-          <button
-            type="submit"
-            disabled={pending}
-            className="flex h-8 items-center rounded-md border border-primary bg-primary px-3 text-xs font-medium text-primary-ink hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
-          >
+          <button type="submit" disabled={pending} className={PRIMARY_BUTTON_CLASS}>
             {pending ? 'Creando…' : 'Crear y abrir'}
           </button>
         </div>
@@ -220,13 +217,14 @@ export function NewQuoteButton({
     <>
       <button type="button" onClick={() => setOpen(true)} className={HEADER_PRIMARY_BUTTON_CLASS}>
         <svg
-          width="14"
-          height="14"
+          width="16"
+          height="16"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
+          strokeWidth="1.5"
           strokeLinecap="round"
+          className="shrink-0"
           aria-hidden="true"
         >
           <path d="M8 3.4v9.2M3.4 8h9.2" />

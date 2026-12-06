@@ -26,10 +26,10 @@ export function Tooltip({
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className="z-50 rounded-md border border-line bg-surface px-2 py-1 text-2xs text-ink shadow-pop select-none"
+          className="z-50 rounded-md border border-line bg-surface px-2 py-1 text-xs text-ink shadow-pop select-none"
         >
           {label}
-          <TooltipPrimitive.Arrow className="fill-[var(--surface)]" />
+          <TooltipPrimitive.Arrow className="fill-surface" />
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>

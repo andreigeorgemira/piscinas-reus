@@ -21,13 +21,15 @@ export default async function HomePage() {
   const shown = name ?? 'Presupuestos'
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-canvas p-8 text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-shell p-8 text-center">
       <BrandMark name={shown} size="lg" />
-      <h1 className="text-3xl font-semibold -tracking-[0.02em]">{shown}</h1>
-      <p className="text-sm text-muted">Sitio en construcción.</p>
+      <div className="flex flex-col gap-2">
+        <h1 className="display text-4xl text-ink">{shown}</h1>
+        <p className="text-base text-muted">Sitio en construcción</p>
+      </div>
       <Link
         href="/login"
-        className="flex h-10 items-center rounded-lg border border-primary bg-primary px-4 text-sm font-medium text-primary-ink hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-base font-medium text-ink shadow-card transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Acceso
       </Link>

@@ -96,17 +96,17 @@ export function QuoteStatusControl({ quote }: { quote: QuoteRowSummary }) {
               type="button"
               disabled={pending}
               aria-label={`Cambiar el estado de ${quote.reference}`}
-              className="flex items-center gap-1 rounded-full transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+              className="-mx-1.5 flex h-7 items-center gap-1 rounded-md px-1.5 transition-colors hover:bg-surface-sunk focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-60"
             >
               <StatusBadge status={quote.status} />
-              <svg {...ICON_PROPS} width={11} height={11} className="text-faint">
+              <svg {...ICON_PROPS} className="shrink-0 text-muted">
                 <path d="m4.4 6.2 3.6 3.6 3.6-3.6" />
               </svg>
             </button>
           </PopoverTrigger>
 
-          <PopoverContent align="start" className="w-56 p-1">
-            <p className="px-2 py-1.5 text-2xs text-faint">
+          <PopoverContent align="start" className="w-72 p-1">
+            <p className="px-2 pt-1.5 pb-1 text-xs text-muted">
               {`Ahora: ${QUOTE_STATUS_LABELS[quote.status].toLowerCase()}`}
             </p>
             {moves.map((status) => (
@@ -121,15 +121,16 @@ export function QuoteStatusControl({ quote }: { quote: QuoteRowSummary }) {
                   }
                   void move(status)
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm whitespace-nowrap text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
-                <StatusBadge status={status} />
+                {/* A fixed column for the badge, so the moves line up under each other. */}
+                <StatusBadge status={status} className="w-20 shrink-0" />
                 {QUOTE_MOVE_LABELS[status]}
               </button>
             ))}
             {acceptHidden ? (
-              <p className="px-2 py-1.5 text-2xs text-faint">
-                Para marcarlo como aceptado, asígnale antes un cliente en «Datos».
+              <p className="border-t border-line-soft px-2 pt-2 pb-1.5 text-xs text-muted">
+                Para marcarlo como aceptado, asígnale antes un cliente en «Datos»
               </p>
             ) : null}
           </PopoverContent>

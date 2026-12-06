@@ -43,7 +43,7 @@ export default async function PriceBooksPage({ searchParams }: PageProps<'/admin
         <ViewToggle current={view} hrefs={{ cards: '/admin/price-books', table: '/admin/price-books?vista=tabla' }} />
       </PageHeader>
 
-      <div className="min-h-0 flex-1 p-4 md:p-6">
+      <div className="min-h-0 flex-1 p-4 md:p-8">
         {view === 'cards' ? (
           <CardCollection
             empty={books.length === 0 ? <TableEmpty message="Todavía no hay ningún tarifario. Crea el primero." /> : undefined}

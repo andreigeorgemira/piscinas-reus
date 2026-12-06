@@ -12,9 +12,8 @@ import { readTradeName } from '@/lib/settings/brand'
  * The frame every admin screen renders inside: a sidebar on the left, the
  * page's own header and content on the right.
  *
- * The brand block and the page header are both h-16 and both carry a bottom
- * border, so the two rules meet across the seam and the screen reads as one
- * bar rather than two that nearly line up.
+ * The page sits in a panel inset into the shell; the brand row and the page
+ * header are sized so their baselines line up across the seam.
  *
  * This does not gate anything. The route guard in
  * src/lib/supabase/middleware.ts and requireAdmin in each page are the two
@@ -46,10 +45,15 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
 
   return (
     <AdminProviders>
-      <div className="flex h-dvh overflow-hidden bg-canvas text-ink">
+      <div className="flex h-dvh overflow-hidden bg-shell text-ink">
         <Sidebar defaultCollapsed={collapsed} user={adminUser} tradeName={tradeName} />
-        {/* pb-14 on phones: the bottom navigation must not cover the last row. */}
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden pb-14 md:pb-0">
+        {/*
+          The page is a panel set into the shell: inset 8px, a hairline and a
+          card shadow, so the sidebar reads as the desk and the page as the
+          sheet on it. pb-14 on phones: the bottom navigation must not cover
+          the last row.
+        */}
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas pb-14 md:my-2 md:mr-2 md:rounded-xl md:border md:border-shell-line md:pb-0 md:shadow-card">
           <MobileTopBar tradeName={tradeName} user={adminUser} />
           {children}
         </main>

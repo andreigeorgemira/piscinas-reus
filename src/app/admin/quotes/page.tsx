@@ -34,7 +34,7 @@ const COLUMNS: TableColumn[] = [
 ]
 
 const FILTER_FIELD_CLASS =
-  'h-8 w-full rounded-md border border-line bg-surface px-2 text-xs text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
+  'h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
 
 /** Reads a query value that may legally arrive repeated (`?q=a&q=b`). */
 function firstValue(value: string | string[] | undefined): string {
@@ -140,7 +140,7 @@ export default async function QuotesPage({ searchParams }: PageProps<'/admin/quo
               filters={
                 <div className="flex flex-col gap-3">
                   <label className="flex flex-col gap-1">
-                    <span className="text-2xs font-medium text-muted">Estado</span>
+                    <span className="text-xs text-muted">Estado</span>
                     <select
                       form={ACTION_BAR_FORM_ID}
                       name="status"
@@ -157,7 +157,7 @@ export default async function QuotesPage({ searchParams }: PageProps<'/admin/quo
                   </label>
 
                   <label className="flex flex-col gap-1">
-                    <span className="text-2xs font-medium text-muted">Cliente</span>
+                    <span className="text-xs text-muted">Cliente</span>
                     <select
                       form={ACTION_BAR_FORM_ID}
                       name="client"
@@ -181,28 +181,12 @@ export default async function QuotesPage({ searchParams }: PageProps<'/admin/quo
               <TableEmpty
                 message={
                   filtering
-                    ? 'Ningún presupuesto coincide con la búsqueda.'
+                    ? 'Ningún presupuesto coincide con la búsqueda'
                     : 'Todavía no hay presupuestos. Crea el primero.'
-                }
-                icon={
-                  <svg
-                    width="28"
-                    height="28"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M3.4 2.6h9.2v10.8H3.4Z" />
-                    <path d="M5.6 5.8h4.8M5.6 8h4.8M5.6 10.2h2.8" />
-                  </svg>
                 }
               >
                 {filtering ? (
-                  <Link href={base} className="text-xs text-accent underline">
+                  <Link href={base} className="text-sm text-accent underline-offset-2 hover:underline">
                     Ver todos los presupuestos
                   </Link>
                 ) : null}
@@ -237,7 +221,7 @@ export default async function QuotesPage({ searchParams }: PageProps<'/admin/quo
         <NewQuoteButton clients={clients} defaultVatRate={settings.defaultVatRate} />
       </PageHeader>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-4 md:p-6">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-8">
         <div className="flex flex-wrap items-center gap-2">
           <StatusTabs
             current={query.status as QuoteStatus | ''}
@@ -252,13 +236,20 @@ export default async function QuotesPage({ searchParams }: PageProps<'/admin/quo
             <QuoteCards quotes={listing.quotes} summaries={summaries} />
           </CardCollection>
         ) : (
-          <DataTable columns={COLUMNS} toolbar={toolbar} empty={empty} footer={footer}>
-            <tbody>
-              {listing.quotes.map((quote) => (
-                <QuoteRow key={quote.id} quote={quote} />
-              ))}
-            </tbody>
-          </DataTable>
+          /*
+            With nothing to list the table is as tall as its one line of
+            explanation, not a frame stretched over an empty screen: the wrapper
+            takes away the height DataTable would otherwise fill.
+          */
+          <div className={empty ? 'flex flex-col' : 'flex min-h-0 flex-1 flex-col'}>
+            <DataTable columns={COLUMNS} toolbar={toolbar} empty={empty} footer={footer}>
+              <tbody>
+                {listing.quotes.map((quote) => (
+                  <QuoteRow key={quote.id} quote={quote} />
+                ))}
+              </tbody>
+            </DataTable>
+          </div>
         )}
       </div>
     </>

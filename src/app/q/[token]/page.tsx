@@ -60,24 +60,24 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
     quote.validUntil < new Date().toISOString().slice(0, 10)
 
   return (
-    <main className="min-h-screen bg-canvas px-4 py-8 sm:py-12">
-      <div className="mx-auto flex w-full max-w-[52rem] flex-col gap-5">
+    <main className="min-h-screen bg-shell px-4 py-8 sm:py-16">
+      <div className="mx-auto flex w-full max-w-[52rem] flex-col gap-6">
         {expired ? (
-          <p className="rounded-xl border border-warn/40 bg-warn-soft px-5 py-3 text-xs text-warn">
+          <p className="rounded-xl border border-warn/40 bg-warn-soft px-5 py-3 text-sm text-warn">
             {`La validez de este presupuesto venció el ${formatSpanishDate(quote.validUntil)}. Puedes firmarlo igualmente, pero escríbenos antes y lo revisamos: los precios pueden haber cambiado.`}
           </p>
         ) : null}
 
-        <article className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
-          <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-ink px-6 py-6 sm:px-8">
+        <article className="overflow-hidden rounded-lg border border-line bg-surface shadow-paper">
+          <header className="flex flex-wrap items-start justify-between gap-6 px-6 pt-8 pb-6 sm:px-10">
             <div>
               <div className="flex items-center gap-2.5">
                 <BrandMark name={quote.company.tradeName} size="sm" />
-                <span className="text-lg font-semibold -tracking-[0.02em]">
+                <span className="text-lg font-medium text-ink">
                   {quote.company.tradeName}
                 </span>
               </div>
-              <p className="pt-2 text-xs leading-5 text-muted">
+              <p className="pt-3 text-xs leading-5 text-muted">
                 {letterheadLines(quote.company).map((line) => (
                   <span key={line} className="block">
                     {line}
@@ -87,30 +87,30 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
             </div>
 
             <div className="sm:text-right">
-              <span className="text-2xs font-medium tracking-[0.08em] text-faint uppercase">
+              <span className="text-xs text-muted">
                 Presupuesto
               </span>
-              <span className="num block text-xl font-semibold -tracking-[0.02em]">
+              <span className="num block text-base font-medium text-ink">
                 {quote.reference}
               </span>
               <span className="num block pt-1 text-xs text-muted">
                 {formatSpanishDate(quote.sentAt?.slice(0, 10) ?? null)}
               </span>
               {quote.validUntil ? (
-                <span className="mt-2 inline-flex h-5 items-center rounded-full border border-warn/40 bg-warn-soft px-2 text-2xs font-medium text-warn">
+                <span className="num block pt-1 text-xs text-muted">
                   {`Válido hasta el ${formatSpanishDate(quote.validUntil)}`}
                 </span>
               ) : null}
             </div>
           </header>
 
-          <div className="flex flex-wrap gap-8 border-b border-line-soft px-6 py-5 sm:px-8">
+          <div className="mx-6 flex flex-wrap gap-8 border-y border-ink/80 py-6 sm:mx-10">
             {quote.client ? (
               <div className="min-w-[12rem] flex-1">
-                <span className="text-2xs font-medium tracking-[0.08em] text-faint uppercase">
+                <span className="text-xs text-muted">
                   Para
                 </span>
-                <span className="block pt-1 text-sm font-medium">{quote.client.fullName}</span>
+                <span className="block pt-1 text-base font-medium text-ink">{quote.client.fullName}</span>
                 {quote.client.address ? (
                   <span className="block text-xs leading-5 text-muted">
                     {quote.client.address}
@@ -122,10 +122,10 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
             ) : null}
 
             <div className="min-w-[12rem] flex-1">
-              <span className="text-2xs font-medium tracking-[0.08em] text-faint uppercase">
+              <span className="text-xs text-muted">
                 Trabajo
               </span>
-              <span className="block pt-1 text-sm font-medium">{quote.title}</span>
+              <span className="display block pt-0.5 text-xl text-ink">{quote.title}</span>
               {quote.startDatePlanned ? (
                 <span className="num block text-xs text-muted">
                   {`Inicio previsto: ${formatSpanishDate(quote.startDatePlanned)}`}
@@ -134,14 +134,15 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
             </div>
           </div>
 
-          <div className="px-6 py-5 sm:px-8">
+          <div className="px-6 pt-6 pb-8 sm:px-10">
             {quote.groups.map((group) => (
-              <section key={group.name} className="pb-5 last:pb-0">
-                <div className="flex items-baseline gap-3 border-b border-ink pb-1.5">
-                  <h2 className="text-xs font-semibold tracking-[0.04em] uppercase">
+              <section key={group.name} className="pb-6 last:pb-2">
+                <div className="flex items-center border-b border-line pb-2">
+                  <h2 className="text-base font-medium text-ink">
                     {group.name}
                   </h2>
-                  <span className="num ml-auto text-sm font-medium">
+                  <span aria-hidden="true" className="leader" />
+                  <span className="num text-base font-medium text-ink">
                     {formatEuros(group.subtotal)}
                   </span>
                 </div>
@@ -152,9 +153,10 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
               </section>
             ))}
 
-            <div className="flex items-baseline gap-3 border-t-2 border-ink pt-3">
-              <span className="text-sm font-medium">Suma de los trabajos</span>
-              <span className="num ml-auto text-base font-semibold">
+            <div className="flex items-center border-t border-ink/80 pt-4">
+              <span className="text-base font-medium text-ink">Suma de los trabajos</span>
+              <span aria-hidden="true" className="leader" />
+              <span className="num text-lg font-medium text-ink">
                 {formatEuros(quote.totals.baseTotal)}
               </span>
             </div>
@@ -165,18 +167,18 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
           <Extras token={token} extras={quote.extras} editable={open} />
         ) : null}
 
-        <section className="flex flex-wrap items-end gap-4 rounded-xl bg-ink px-6 py-5">
+        <section className="flex flex-wrap items-end gap-6 rounded-xl border border-line bg-surface px-6 py-6 shadow-card sm:px-8">
           <div className="flex-1">
-            <span className="text-2xs font-medium tracking-[0.08em] text-shell-muted uppercase">
+            <span className="text-sm text-muted">
               {quote.extras.length > 0 ? 'Total con lo que has marcado' : 'Total'}
             </span>
-            <span className="num block pt-0.5 text-2xl font-semibold -tracking-[0.02em] text-shell-ink">
+            <span className="display num block pt-1 text-3xl text-ink sm:text-4xl">
               {formatEuros(payable)}
             </span>
             {quote.totals.vatRate === null ? (
-              <span className="block pt-1 text-2xs text-shell-muted">IVA no incluido.</span>
+              <span className="block pt-2 text-xs text-muted">IVA no incluido</span>
             ) : (
-              <span className="num block pt-1 text-2xs text-shell-muted">
+              <span className="num block pt-2 text-xs text-muted">
                 {`Base imponible ${formatEuros(quote.totals.grandTotal)} · IVA ${formatVatRate(quote.totals.vatRate)} ${formatEuros(quote.totals.vatTotal)}`}
               </span>
             )}
@@ -184,15 +186,15 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
 
           <a
             href={`/q/${token}/pdf`}
-            className="flex h-10 items-center gap-2 rounded-lg border border-shell-line px-4 text-xs font-medium text-shell-ink transition-colors hover:bg-shell-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink shadow-card transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <svg
-              width="14"
-              height="14"
+              width="16"
+              height="16"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
@@ -206,9 +208,9 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
         </section>
 
         {quote.clientNotes ? (
-          <section className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="text-sm font-semibold">Condiciones</h2>
-            <p className="pt-1.5 text-xs leading-5 whitespace-pre-line text-ink-soft">
+          <section className="rounded-xl border border-line bg-surface p-6 shadow-card sm:px-8">
+            <h2 className="text-lg font-medium text-ink">Condiciones</h2>
+            <p className="pt-2 text-sm leading-6 whitespace-pre-line text-ink-soft">
               {quote.clientNotes}
             </p>
           </section>
@@ -219,9 +221,9 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
         ) : null}
 
         {quote.status === 'accepted' ? (
-          <section className="rounded-xl border border-success/40 bg-success-soft p-5">
-            <h2 className="text-sm font-semibold text-success">Presupuesto aceptado</h2>
-            <p className="pt-1 text-xs text-ink-soft">
+          <section className="rounded-xl border border-success/40 bg-success-soft p-6 sm:px-8">
+            <h2 className="text-lg font-medium text-success">Presupuesto aceptado</h2>
+            <p className="pt-1.5 text-sm text-ink-soft">
               {quote.signedName
                 ? `Firmado por ${quote.signedName} el ${formatSpanishDate(quote.signedAt?.slice(0, 10) ?? null)}.`
                 : 'Aceptado.'}
@@ -231,19 +233,19 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
         ) : null}
 
         {quote.status === 'rejected' ? (
-          <section className="rounded-xl border border-line bg-surface-sunk p-5">
-            <h2 className="text-sm font-semibold">Respuesta enviada</h2>
-            <p className="pt-1 text-xs text-muted">
+          <section className="rounded-xl border border-line bg-surface p-6 shadow-card sm:px-8">
+            <h2 className="text-lg font-medium text-ink">Respuesta enviada</h2>
+            <p className="pt-1.5 text-sm text-muted">
               Has dicho que no te interesa. Gracias por contestar; si cambias de idea, escríbenos.
             </p>
             {quote.rejectionReason ? (
-              <p className="pt-2 text-xs text-ink-soft italic">«{quote.rejectionReason}»</p>
+              <p className="pt-2 text-sm text-ink-soft">«{quote.rejectionReason}»</p>
             ) : null}
           </section>
         ) : null}
 
         {quote.company.quoteFooter ? (
-          <p className="pb-4 text-center text-2xs text-faint">{quote.company.quoteFooter}</p>
+          <p className="mx-auto max-w-xl pb-4 text-center text-xs text-muted">{quote.company.quoteFooter}</p>
         ) : null}
       </div>
     </main>
@@ -257,10 +259,10 @@ export default async function PublicQuotePage({ params }: PageProps<'/q/[token]'
  */
 function DocumentLine({ item }: { item: PublicQuoteItem }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-line-soft py-2 last:border-0">
-      <span className="min-w-[10rem] flex-1 text-sm">
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 border-b border-line-soft py-2.5 last:border-0">
+      <span className="min-w-[10rem] flex-1 text-sm text-ink">
         {item.name}
-        {item.description ? <span className="block text-2xs text-muted">{item.description}</span> : null}
+        {item.description ? <span className="block text-xs text-muted">{item.description}</span> : null}
       </span>
       <span className="num w-24 text-right text-xs text-muted">
         {`${formatQuantity(item.quantity)} ${UNIT_LABELS[item.unit]}`}
@@ -270,10 +272,10 @@ function DocumentLine({ item }: { item: PublicQuoteItem }) {
           <span className="num w-24 text-right text-xs text-muted">
             {formatEuros(item.unitPrice)}
             {item.discountPct ? (
-              <span className="block text-2xs text-warn">{`dto. ${formatPercent(item.discountPct)}`}</span>
+              <span className="block text-xs text-warn">{`dto. ${formatPercent(item.discountPct)}`}</span>
             ) : null}
           </span>
-          <span className="num w-24 text-right text-sm font-medium">{formatEuros(item.lineTotal)}</span>
+          <span className="num w-24 text-right text-sm text-ink">{formatEuros(item.lineTotal)}</span>
         </>
       ) : null}
     </div>

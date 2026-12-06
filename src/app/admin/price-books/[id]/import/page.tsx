@@ -23,11 +23,25 @@ export default async function ImportPriceBookPage({
     <>
       <PageHeader title="Importar tarifario">
         <Link href={`/admin/price-books/${id}`} className={HEADER_BUTTON_CLASS}>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="shrink-0 text-muted"
+          >
+            <path d="M9.8 3.6 5.4 8l4.4 4.4" />
+          </svg>
           Volver al tarifario
         </Link>
       </PageHeader>
 
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <ImportForm priceBookId={id} />
       </div>
     </>

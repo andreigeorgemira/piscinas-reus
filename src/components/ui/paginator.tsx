@@ -16,7 +16,7 @@ function Arrow({ direction }: { direction: 'previous' | 'next' }) {
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -60,7 +60,7 @@ export function Paginator({
   return (
     <nav
       aria-label={`Páginas de ${noun}`}
-      className="flex flex-wrap items-center gap-3 border-t border-line bg-surface-sunk px-3 py-2"
+      className="flex flex-wrap items-center gap-3 border-t border-line bg-surface px-3 py-2"
     >
       <span className="text-xs text-muted">
         Mostrando <span className="num">{shown}</span> de <span className="num">{total}</span>{' '}
@@ -88,7 +88,7 @@ export function Paginator({
 
             {/* Plain text, not a bordered box: it reports the position, it
                 is not somewhere to type one. */}
-            <span className="num px-1.5 text-2xs text-muted">
+            <span className="num px-2 text-xs text-muted">
               {page} / {pageCount}
             </span>
 

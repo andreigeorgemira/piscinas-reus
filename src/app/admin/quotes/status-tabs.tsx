@@ -56,15 +56,16 @@ export function StatusTabs({
             key={tab.label}
             href={hrefFor(tab.status)}
             aria-current={on ? 'page' : undefined}
-            className={`flex h-8 items-center gap-2 rounded-lg px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
-              on ? 'bg-surface text-ink shadow-card ring-1 ring-line' : 'text-muted hover:bg-surface/70 hover:text-ink'
+            className={`flex h-8 items-center gap-2 rounded-lg border px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+              on
+                ? 'border-line bg-surface font-medium text-ink shadow-card'
+                : 'border-transparent text-muted hover:bg-surface-hover hover:text-ink'
             }`}
           >
             {tab.status ? <span aria-hidden="true" className={`size-1.5 rounded-full ${DOT[tab.status]}`} /> : null}
             {tab.label}
-            <span className={`num rounded-full px-1.5 text-2xs ${on ? 'bg-accent-soft text-accent' : 'bg-surface-sunk text-faint'}`}>
-              {tab.count}
-            </span>
+            {/* How many, as quiet text: a figure to glance at, not a badge to read. */}
+            <span className={`num text-xs font-normal ${on ? 'text-muted' : 'text-faint'}`}>{tab.count}</span>
           </Link>
         )
       })}

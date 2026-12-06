@@ -15,8 +15,9 @@ export function MobileTopBar({ tradeName, user }: { tradeName: string; user: Adm
   return (
     <div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-line bg-surface px-4 md:hidden">
       <BrandMark name={tradeName} size="sm" />
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold">{tradeName}</span>
-      <div className="w-12">
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{tradeName}</span>
+      {/* -mr-2 pays back the trigger's own padding: the avatar's edge lines up with the page's. */}
+      <div className="-mr-2 w-12">
         <UserMenu user={user} collapsed />
       </div>
     </div>
@@ -38,18 +39,18 @@ export function MobileNav() {
             key={item.href}
             href={item.href}
             aria-current={current ? 'page' : undefined}
-            className={`flex h-14 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-              current ? 'text-ink' : 'text-faint'
+            className={`flex h-14 flex-col items-center justify-center gap-1 text-2xs font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+              current ? 'text-ink' : 'text-muted'
             }`}
           >
             <span
               className={`flex h-6 w-10 items-center justify-center rounded-full transition-colors ${
-                current ? 'bg-accent-soft' : ''
+                current ? 'bg-surface-sunk' : ''
               }`}
             >
               <svg
-                width="18"
-                height="18"
+                width="16"
+                height="16"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"

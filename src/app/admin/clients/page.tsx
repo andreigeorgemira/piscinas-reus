@@ -81,37 +81,22 @@ export default async function ClientsPage({ searchParams }: PageProps<'/admin/cl
             />
   )
 
-  const empty = listing.clients.length === 0 ? (
-              <TableEmpty
-                message={
-                  searching
-                    ? 'Ningún cliente coincide con la búsqueda.'
-                    : 'Todavía no hay clientes. Crea el primero para poder presupuestar.'
-                }
-                icon={
-                  <svg
-                    width="28"
-                    height="28"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="8" cy="5.6" r="2.6" />
-                    <path d="M3 13.4c0-2.3 2.2-3.8 5-3.8s5 1.5 5 3.8" />
-                  </svg>
-                }
-              >
-                {searching ? (
-                  <Link href={base} className="text-xs text-accent underline">
-                    Ver todos los clientes
-                  </Link>
-                ) : null}
-              </TableEmpty>
-            ) : undefined
+  const empty =
+    listing.clients.length === 0 ? (
+      <TableEmpty
+        message={
+          searching
+            ? 'Ningún cliente coincide con la búsqueda'
+            : 'Todavía no hay clientes. Crea el primero para poder presupuestar.'
+        }
+      >
+        {searching ? (
+          <Link href={base} className="text-xs text-accent underline underline-offset-2">
+            Ver todos los clientes
+          </Link>
+        ) : null}
+      </TableEmpty>
+    ) : undefined
 
   const footer = (<Paginator
               page={listing.page}
@@ -142,7 +127,7 @@ export default async function ClientsPage({ searchParams }: PageProps<'/admin/cl
         <NewClientButton />
       </PageHeader>
 
-      <div className="min-h-0 flex-1 p-4 md:p-6">
+      <div className="min-h-0 flex-1 p-4 md:p-8">
         <div className="flex h-full min-h-0 flex-col">
           {query.view === 'cards' ? (
             <CardCollection toolbar={toolbar} empty={empty} footer={footer}>

@@ -157,38 +157,38 @@ export function ActionBar({
   }
 
   return (
-    <div className="flex flex-col gap-2 border-b border-line bg-surface px-3 py-2.5">
+    <div className="flex flex-col gap-3 border-b border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-2">
         <form id={formId} action={action} className="flex min-w-0 flex-1 items-center sm:flex-none">
           {Object.entries(hidden ?? {}).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
 
-          <div className="group/search flex h-9 w-full items-center gap-2 sm:w-96 rounded-lg border border-line bg-canvas px-3 transition-colors focus-within:border-accent focus-within:bg-surface focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
+          <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-line bg-canvas pr-1.5 pl-3 transition-colors focus-within:border-accent focus-within:bg-surface focus-within:ring-2 focus-within:ring-accent-soft sm:w-96">
             {searching ? (
               <svg
-                width="15"
-                height="15"
+                width="16"
+                height="16"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="1.5"
                 strokeLinecap="round"
-                className="shrink-0 animate-spin text-accent"
+                className="shrink-0 animate-spin text-muted"
                 aria-hidden="true"
               >
                 <path d="M8 1.8a6.2 6.2 0 1 0 6.2 6.2" />
               </svg>
             ) : (
               <svg
-                width="15"
-                height="15"
+                width="16"
+                height="16"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.6"
+                strokeWidth="1.5"
                 strokeLinecap="round"
-                className="shrink-0 text-faint group-focus-within/search:text-accent"
+                className="shrink-0 text-muted"
                 aria-hidden="true"
               >
                 <circle cx="7.2" cy="7.2" r="4.4" />
@@ -212,7 +212,7 @@ export function ActionBar({
               }}
               placeholder={searchPlaceholder}
               // The browser's own clear button would sit beside ours.
-              className="w-full bg-transparent text-sm outline-none placeholder:text-faint [&::-webkit-search-cancel-button]:hidden"
+              className="w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-faint [&::-webkit-search-cancel-button]:hidden"
             />
 
             {term ? (
@@ -220,15 +220,15 @@ export function ActionBar({
                 type="button"
                 onClick={clearSearch}
                 aria-label="Limpiar la búsqueda"
-                className="flex size-5 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
               >
                 <svg
-                  width="11"
-                  height="11"
+                  width="14"
+                  height="14"
                   viewBox="0 0 16 16"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   aria-hidden="true"
                 >
@@ -236,7 +236,7 @@ export function ActionBar({
                 </svg>
               </button>
             ) : (
-              <kbd className="hidden shrink-0 rounded border border-line bg-surface px-1.5 text-2xs whitespace-nowrap text-faint sm:block">
+              <kbd className="mr-0.5 hidden h-5 shrink-0 items-center rounded border border-line bg-surface px-1.5 font-sans text-2xs whitespace-nowrap text-muted sm:flex">
                 {shortcutHint}
               </kbd>
             )}
@@ -252,15 +252,15 @@ export function ActionBar({
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className={`flex h-9 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`flex h-9 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium shadow-card transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   filterCount > 0
                     ? 'border-accent/40 bg-accent-soft text-accent'
-                    : 'border-line bg-surface text-ink-soft hover:bg-surface-hover'
+                    : 'border-line bg-surface text-ink hover:bg-surface-hover'
                 }`}
               >
                 <svg
-                  width="15"
-                  height="15"
+                  width="16"
+                  height="16"
                   viewBox="0 0 16 16"
                   fill="none"
                   stroke="currentColor"
@@ -272,20 +272,19 @@ export function ActionBar({
                   <path d="M2.4 3.6h11.2L9.4 8.4v4.2l-2.8 1.4V8.4Z" />
                 </svg>
                 Filtros
-                {filterCount > 0 ? (
-                  <span className="num flex size-4 items-center justify-center rounded-full bg-accent text-[10px] text-accent-ink">
-                    {filterCount}
-                  </span>
-                ) : null}
+                {filterCount > 0 ? <span className="num text-xs">{filterCount}</span> : null}
               </button>
             </PopoverTrigger>
 
-            <PopoverContent align="start" className="w-80 p-3">
-              <div className="flex flex-col gap-3">
+            <PopoverContent align="start" className="w-80 p-4">
+              <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold">Filtros</span>
+                  <span className="text-sm font-medium">Filtros</span>
                   {onClearFilters && filterCount > 0 ? (
-                    <a href={onClearFilters} className="text-xs text-accent underline">
+                    <a
+                      href={onClearFilters}
+                      className="text-xs text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
                       Quitar todos
                     </a>
                   ) : null}
@@ -296,7 +295,7 @@ export function ActionBar({
                 <button
                   type="submit"
                   form={formId}
-                  className="flex h-8 items-center justify-center rounded-md border border-primary bg-primary text-xs font-medium text-primary-ink hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="flex h-9 items-center justify-center rounded-lg border border-primary bg-primary text-sm font-medium text-primary-ink transition-colors hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Aplicar filtros
                 </button>
@@ -313,7 +312,7 @@ export function ActionBar({
         saying "3" tells you that something is hidden but not what, and the
         popover it came from has to be opened to find out.
       */}
-      {chips ? <div className="flex flex-wrap items-center gap-1.5">{chips}</div> : null}
+      {chips ? <div className="flex flex-wrap items-center gap-2">{chips}</div> : null}
     </div>
   )
 }
@@ -321,21 +320,21 @@ export function ActionBar({
 /** One filter in force, with the address that lifts it. */
 export function FilterChip({ label, value, href }: { label: string; value: string; href: string }) {
   return (
-    <span className="flex h-6 items-center gap-1.5 rounded-full border border-line bg-surface-sunk pr-1 pl-2.5 text-2xs text-ink-soft">
-      <span className="text-faint">{label}:</span>
-      {value}
+    <span className="flex h-7 max-w-full items-center gap-1.5 rounded-md border border-line bg-surface-sunk pr-0.5 pl-2.5 text-xs text-ink">
+      <span className="shrink-0 text-muted">{label}:</span>
+      <span className="truncate">{value}</span>
       <a
         href={href}
         aria-label={`Quitar el filtro ${label}`}
-        className="flex size-4 items-center justify-center rounded-full text-faint transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+        className="flex size-6 shrink-0 items-center justify-center rounded text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
       >
         <svg
-          width="9"
-          height="9"
+          width="14"
+          height="14"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.2"
+          strokeWidth="1.5"
           strokeLinecap="round"
           aria-hidden="true"
         >

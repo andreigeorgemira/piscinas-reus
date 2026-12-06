@@ -30,11 +30,11 @@ export function ViewToggle({ current, hrefs }: { current: ListView; hrefs: Recor
             href={hrefs[view]}
             aria-current={on ? 'true' : undefined}
             title={LABELS[view]}
-            className={`flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-[background-color,color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
-              on ? 'bg-surface text-ink shadow-card ring-1 ring-line' : 'text-muted hover:text-ink'
+            className={`flex h-7 items-center gap-2 rounded-md border px-2.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+              on ? 'border-line bg-surface font-medium text-ink shadow-card' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
               <path d={ICONS[view]} />
             </svg>
             <span className="hidden sm:inline">{LABELS[view]}</span>

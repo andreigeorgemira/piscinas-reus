@@ -57,7 +57,7 @@ export function UserMenu({ user, collapsed }: { user: AdminUser; collapsed: bool
           >
             <span
               aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-shell-active text-2xs font-semibold text-shell-ink"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-shell-line bg-shell-active text-2xs font-medium text-shell-ink"
             >
               {initials(user)}
             </span>
@@ -87,8 +87,13 @@ export function UserMenu({ user, collapsed }: { user: AdminUser; collapsed: bool
         </PopoverTrigger>
 
         <PopoverContent align="start" side="top" className="w-64">
-          <div className="flex flex-col gap-0.5 border-b border-line px-2.5 pt-1.5 pb-2.5">
-            <span className="truncate text-sm font-medium">{name}</span>
+          {/*
+            The sections pull out over the panel's 4px padding (-mx-1) so their
+            rules run edge to edge; their text stays 14px in, level with the
+            items' labels.
+          */}
+          <div className="-mx-1 -mt-1 flex flex-col gap-0.5 border-b border-line-soft px-3.5 py-3">
+            <span className="truncate text-sm font-medium text-ink">{name}</span>
             <span className="truncate text-xs text-muted">{user.email}</span>
           </div>
 
@@ -97,14 +102,15 @@ export function UserMenu({ user, collapsed }: { user: AdminUser; collapsed: bool
               onClick={() => setProfileOpen(true)}
               icon={
                 <svg
-                  width="15"
-                  height="15"
+                  width="16"
+                  height="16"
                   viewBox="0 0 16 16"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.4"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
+                  className="text-muted"
                   aria-hidden="true"
                 >
                   <circle cx="8" cy="5.6" r="2.6" />
@@ -116,26 +122,24 @@ export function UserMenu({ user, collapsed }: { user: AdminUser; collapsed: bool
             </PopoverItem>
           </div>
 
-          <div className="flex flex-col gap-1.5 border-t border-line px-2.5 py-2.5">
-            <span className="text-2xs font-medium tracking-[0.06em] text-faint uppercase">
-              Tema
-            </span>
+          <div className="-mx-1 flex flex-col gap-2 border-t border-line-soft px-3.5 py-3">
+            <span className="text-xs text-muted">Tema</span>
             <ThemeSlider />
           </div>
 
-          <div className="border-t border-line py-1">
+          <div className="-mx-1 -mb-1 border-t border-line-soft p-1">
             <form action={signOut}>
               <PopoverItem
                 type="submit"
                 danger
                 icon={
                   <svg
-                    width="15"
-                    height="15"
+                    width="16"
+                    height="16"
                     viewBox="0 0 16 16"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.4"
+                    strokeWidth="1.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"

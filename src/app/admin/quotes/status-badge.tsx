@@ -7,18 +7,20 @@ import { QUOTE_STATUS_LABELS, type QuoteStatus } from '@/lib/quotes/status'
  * from the design tokens rather than from raw Tailwind palette values, so the
  * badge follows the theme in dark mode without a second set of classes.
  */
-const TONES: Record<QuoteStatus, string> = {
-  draft: 'border-line bg-surface-sunk text-muted',
-  sent: 'border-accent/40 bg-accent-soft text-accent',
-  accepted: 'border-success/40 bg-success-soft text-success',
-  rejected: 'border-danger/40 bg-danger-soft text-danger',
+/** The dot carries the status colour; the word stays in the text colour. */
+const DOTS: Record<QuoteStatus, string> = {
+  draft: 'bg-faint',
+  sent: 'bg-accent',
+  accepted: 'bg-success',
+  rejected: 'bg-danger',
 }
 
 export function StatusBadge({ status, className }: { status: QuoteStatus; className?: string }) {
   return (
     <span
-      className={`inline-flex h-5 items-center rounded-full border px-2 text-2xs font-medium whitespace-nowrap ${TONES[status]} ${className ?? ''}`}
+      className={`inline-flex h-5 items-center gap-1.5 text-xs whitespace-nowrap text-ink-soft ${className ?? ''}`}
     >
+      <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${DOTS[status]}`} />
       {QUOTE_STATUS_LABELS[status]}
     </span>
   )

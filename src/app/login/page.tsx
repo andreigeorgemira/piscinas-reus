@@ -4,6 +4,7 @@ import { BrandMark } from '@/components/ui/brand-mark'
 import { readTradeName } from '@/lib/settings/brand'
 import { createAdminSupabaseClient } from '@/lib/supabase/admin'
 import { LoginForm } from './login-form'
+import { QuoteSheet } from './quote-sheet'
 
 export const metadata: Metadata = { title: 'Acceso' }
 
@@ -26,34 +27,34 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
 
   return (
     <main className="grid min-h-screen bg-canvas lg:grid-cols-[1.05fr_1fr]">
-      {/* The company half. Decorative only -- everything a screen reader needs
-          is in the form beside it. */}
+      {/* The company half: the name, one line on what the panel is for, and
+          a signed quote rising from the foot of it. Decorative only --
+          everything a screen reader needs is in the form beside it. */}
       <section
         aria-hidden="true"
-        className="hidden bg-primary text-primary-ink lg:flex lg:flex-col lg:justify-between lg:p-12"
+        className="relative hidden flex-col overflow-hidden bg-shell px-12 pt-10 lg:flex"
       >
-        <div className="flex items-center gap-3">
-          <BrandMark name={name} size="lg" tone="inverse" />
-          <span className="text-base font-semibold">{name}</span>
+        <div className="flex items-center gap-2.5">
+          <BrandMark name={name} size="sm" />
+          <span className="text-base font-medium text-ink">{name}</span>
         </div>
-        <div className="max-w-md">
-          <p className="text-3xl leading-tight font-semibold -tracking-[0.02em]">
-            Presupuestos claros, firmados desde el móvil.
-          </p>
-          <p className="pt-3 text-sm leading-6 opacity-70">
-            Tarifarios, presupuestos, firma del cliente y proyectos en un solo sitio.
-          </p>
+        <div className="flex max-w-xl flex-col gap-4 pt-16">
+          <p className="display text-4xl text-ink">Presupuestos que el cliente firma desde el móvil</p>
+          <p className="max-w-md text-lg text-muted">Tarifarios, presupuestos y la firma del cliente en un solo sitio</p>
+        </div>
+        <div className="mt-auto -mb-6 pt-12">
+          <QuoteSheet tradeName={name} />
         </div>
       </section>
 
       <section className="flex items-center justify-center p-6">
-        <div className="flex w-full max-w-sm flex-col gap-7">
-          <div className="flex flex-col gap-1.5">
-            <span className="lg:hidden">
+        <div className="flex w-full max-w-sm flex-col gap-8">
+          <div className="flex flex-col gap-2">
+            <span className="pb-4 lg:hidden">
               <BrandMark name={name} size="lg" />
             </span>
-            <h1 className="pt-2 text-2xl font-semibold -tracking-[0.02em]">Acceso</h1>
-            <p className="text-sm text-muted">Entra con tu correo y contraseña.</p>
+            <h1 className="display text-2xl text-ink">Acceso</h1>
+            <p className="text-base text-muted">Entra con tu correo y contraseña</p>
           </div>
           <LoginForm nextPath={safeNextPath(next)} />
         </div>

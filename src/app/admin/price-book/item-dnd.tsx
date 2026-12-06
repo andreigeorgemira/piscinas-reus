@@ -258,8 +258,8 @@ function GhostCard({ item, destination }: { item: PriceBookItem; destination: st
         }`}
       >
         <svg
-          width={14}
-          height={14}
+          width={16}
+          height={16}
           viewBox="0 0 16 16"
           fill="currentColor"
           aria-hidden="true"
@@ -275,24 +275,24 @@ function GhostCard({ item, destination }: { item: PriceBookItem; destination: st
         <span className="w-20 shrink-0 truncate font-mono text-xs text-muted">
           {item.code ?? '—'}
         </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{item.name}</span>
+        <span className="min-w-0 flex-1 truncate text-sm text-ink">{item.name}</span>
         <span className="num shrink-0 text-sm font-medium text-ink">
           {formatEuros(item.unitPrice)}
         </span>
       </div>
 
       <div
-        className={`absolute top-full left-3 mt-1.5 flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-accent-ink shadow-pop transition-[opacity,translate] duration-150 ${
+        className={`absolute top-full left-3 mt-1.5 flex items-center gap-1.5 rounded-md bg-accent px-2 py-1 text-xs font-medium whitespace-nowrap text-accent-ink shadow-pop transition-[opacity,translate] duration-150 ${
           destination ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
         }`}
       >
         <svg
-          width={11}
-          height={11}
+          width={16}
+          height={16}
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
-          strokeWidth={2}
+          strokeWidth={1.5}
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"

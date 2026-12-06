@@ -6,6 +6,7 @@ import { GroupSection } from '@/app/admin/price-book/group-section'
 import { GroupsOpenProvider, ToggleAllGroups } from '@/app/admin/price-book/groups-open'
 import { ItemDragArea } from '@/app/admin/price-book/item-dnd'
 import { PRICE_BOOK_COLUMNS } from '@/app/admin/price-book/item-fields'
+import { HEADER_BUTTON_CLASS } from '@/app/admin/price-book/ui'
 import { NewGroupForm } from '@/app/admin/price-book/new-group-form'
 import { ACTION_BAR_FORM_ID, ActionBar, FilterChip } from '@/components/ui/action-bar'
 import { PAGE_SIZES, Paginator } from '@/components/ui/paginator'
@@ -25,7 +26,7 @@ import { plural } from '@/lib/plural'
 export const metadata: Metadata = { title: 'Tarifario' }
 
 const FILTER_FIELD_CLASS =
-  'h-8 w-full rounded-md border border-line bg-surface px-2 text-xs text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
+  'h-9 w-full rounded-lg border border-line bg-surface px-2.5 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
 
 /** Reads a query value that may legally arrive repeated (`?q=a&q=b`). */
 function firstValue(value: string | string[] | undefined): string {
@@ -200,20 +201,18 @@ export default async function PriceBookDetailPage({
             : `${plural(book.itemCount, 'concepto', 'conceptos')} · ${plural(book.groupCount, 'grupo', 'grupos')}`
         }
       >
-        <Link
-          href="/admin/price-books"
-          className="flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
+        <Link href="/admin/price-books" className={HEADER_BUTTON_CLASS}>
           <svg
-            width="13"
-            height="13"
+            width="16"
+            height="16"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
+            className="shrink-0 text-muted"
           >
             <path d="M9.8 3.6 5.4 8l4.4 4.4" />
           </svg>
@@ -221,7 +220,7 @@ export default async function PriceBookDetailPage({
         </Link>
       </PageHeader>
 
-      <ItemDragArea className="min-h-0 flex-1 p-4 md:p-6">
+      <ItemDragArea className="min-h-0 flex-1 p-4 md:p-8">
         <GroupsOpenProvider>
           <DataTable
             columns={PRICE_BOOK_COLUMNS}
@@ -245,7 +244,7 @@ export default async function PriceBookDetailPage({
                 filters={
                   <div className="flex flex-col gap-3">
                     <label className="flex flex-col gap-1">
-                      <span className="text-2xs font-medium text-muted">Grupo</span>
+                      <span className="text-xs text-muted">Grupo</span>
                       <select
                         form={ACTION_BAR_FORM_ID}
                         name="group"
@@ -263,7 +262,7 @@ export default async function PriceBookDetailPage({
                     </label>
 
                     <label className="flex flex-col gap-1">
-                      <span className="text-2xs font-medium text-muted">Unidad</span>
+                      <span className="text-xs text-muted">Unidad</span>
                       <select
                         form={ACTION_BAR_FORM_ID}
                         name="unit"
@@ -280,7 +279,7 @@ export default async function PriceBookDetailPage({
                     </label>
 
                     <fieldset className="flex flex-col gap-1">
-                      <legend className="text-2xs font-medium text-muted">Coste (€)</legend>
+                      <legend className="text-xs text-muted">Coste (€)</legend>
                       <div className="flex items-center gap-2">
                         <input
                           form={ACTION_BAR_FORM_ID}
@@ -307,7 +306,7 @@ export default async function PriceBookDetailPage({
                     </fieldset>
 
                     <label className="flex flex-col gap-1">
-                      <span className="text-2xs font-medium text-muted">Estado</span>
+                      <span className="text-xs text-muted">Estado</span>
                       <select
                         form={ACTION_BAR_FORM_ID}
                         name="active"
@@ -323,13 +322,10 @@ export default async function PriceBookDetailPage({
                 }
               >
                 <ToggleAllGroups />
-                <Link
-                  href={`${base}/import`}
-                  className="flex h-9 items-center gap-2 rounded-lg border border-accent/40 bg-accent-soft px-3 text-xs font-medium text-accent transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
+                <Link href={`${base}/import`} className={HEADER_BUTTON_CLASS}>
                   <svg
-                    width="14"
-                    height="14"
+                    width="16"
+                    height="16"
                     viewBox="0 0 16 16"
                     fill="none"
                     stroke="currentColor"
@@ -337,6 +333,7 @@ export default async function PriceBookDetailPage({
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"
+                    className="shrink-0 text-muted"
                   >
                     <path d="M8 10.4V2.6" />
                     <path d="M5.2 7.6 8 10.4l2.8-2.8" />
@@ -351,28 +348,15 @@ export default async function PriceBookDetailPage({
                 <TableEmpty
                   message={
                     filtering
-                      ? 'Ningún concepto coincide con la búsqueda.'
+                      ? 'Ningún concepto coincide con la búsqueda'
                       : 'Este tarifario está vacío. Crea un grupo para empezar.'
-                  }
-                  icon={
-                    <svg
-                      width="28"
-                      height="28"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="7.2" cy="7.2" r="4.4" />
-                      <path d="m10.6 10.6 2.8 2.8" />
-                    </svg>
                   }
                 >
                   {filtering ? (
-                    <Link href={base} className="text-xs text-accent underline">
+                    <Link
+                      href={base}
+                      className="rounded-sm text-sm text-accent underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
                       Ver el tarifario entero
                     </Link>
                   ) : null}

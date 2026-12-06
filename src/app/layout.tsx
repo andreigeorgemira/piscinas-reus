@@ -1,12 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
 import { ThemeScript } from "./theme";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// The interface face: a grotesque with a little warmth in it, narrow enough
+// that a dense table still fits at 13px.
+const interfaceSans = Instrument_Sans({
+  variable: "--font-interface",
   subsets: ["latin"],
 });
+
+// The display face, for page titles and the figures on a quote. Variable on
+// optical size, so the same family serves a 26px title and a 48px headline.
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  axes: ["opsz"],
+});
+
+// Codes and pasted CSV only, where a fixed width genuinely helps the eye.
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -34,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // purpose. This is the case the escape hatch is for; it covers this
       // element's attributes only, not the tree below it.
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${interfaceSans.variable} ${newsreader.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans text-sm">
         <ThemeScript />

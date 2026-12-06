@@ -80,17 +80,17 @@ function NavLink({ item, collapsed, current }: { item: NavItem; collapsed: boole
     <Link
       href={item.href}
       aria-current={current ? 'page' : undefined}
-      className={`relative flex h-10 items-center gap-3 rounded-lg text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-accent ${
-        collapsed ? 'justify-center px-0' : 'px-3'
+      className={`flex h-9 items-center gap-2.5 rounded-lg border text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+        collapsed ? 'justify-center px-0' : 'px-2.5'
       } ${
         current
-          ? 'bg-shell-active font-medium text-shell-ink before:absolute before:top-2 before:bottom-2 before:-left-2 before:w-[3px] before:rounded-r-full before:bg-shell-accent'
-          : 'text-shell-muted hover:bg-shell-active/60 hover:text-shell-ink'
+          ? 'border-shell-line bg-shell-active font-medium text-shell-ink shadow-card'
+          : 'border-transparent text-shell-muted hover:bg-shell-active/60 hover:text-shell-ink'
       }`}
     >
       <svg
-        width="17"
-        height="17"
+        width="16"
+        height="16"
         viewBox="0 0 16 16"
         fill="none"
         stroke={current ? 'var(--shell-accent)' : 'currentColor'}
@@ -129,20 +129,15 @@ export function AdminNav({ collapsed }: { collapsed: boolean }) {
   const footer = ITEMS.filter((item) => item.href === '/admin/settings')
 
   return (
-    <nav aria-label="Principal" className="flex min-h-0 flex-1 flex-col px-2 py-3">
-      {collapsed ? null : (
-        <span className="px-3 pb-1.5 text-2xs font-medium tracking-[0.08em] text-shell-faint uppercase">
-          Gestión
-        </span>
-      )}
-      <ul className="flex flex-col gap-0.5">
+    <nav aria-label="Principal" className="flex min-h-0 flex-1 flex-col px-3 pt-2 pb-3">
+      <ul className="flex flex-col gap-1">
         {main.map((item) => (
           <li key={item.href}>
             <NavLink item={item} collapsed={collapsed} current={isCurrent(pathname, item.href)} />
           </li>
         ))}
       </ul>
-      <ul className="mt-auto flex flex-col gap-0.5 pt-3">
+      <ul className="mt-auto flex flex-col gap-1 pt-3">
         {footer.map((item) => (
           <li key={item.href}>
             <NavLink item={item} collapsed={collapsed} current={isCurrent(pathname, item.href)} />

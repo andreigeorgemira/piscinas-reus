@@ -21,12 +21,12 @@ import {
 } from './board-ui'
 
 const ICON_PROPS = {
-  width: 13,
-  height: 13,
+  width: 14,
+  height: 14,
   viewBox: '0 0 16 16',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.6,
+  strokeWidth: 1.5,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   'aria-hidden': true,
@@ -166,6 +166,7 @@ export function BoardRow({
     discountPct: 0,
   })
   const busy = pending || saving
+  const code = concept?.code ?? line?.priceBookCode ?? null
 
   /**
    * A row shows its whole set of fields whether or not the quote uses it, and
@@ -209,7 +210,7 @@ export function BoardRow({
           ) : (
             <span
               aria-hidden="true"
-              className={`flex size-4 items-center justify-center rounded-[3px] text-accent-ink ${
+              className={`flex size-4 items-center justify-center rounded-xs text-accent-ink ${
                 editable ? 'bg-accent' : 'bg-faint'
               }`}
             >
@@ -220,8 +221,9 @@ export function BoardRow({
           )}
         </td>
 
-        <td className={`${CELL_CLASS} num h-10 text-2xs text-faint`}>
-          {concept?.code ?? line?.priceBookCode ?? '—'}
+        {/* Cut, never wrapped: a long code ran down into the concept beside it. */}
+        <td className={`${CELL_CLASS} h-10 truncate font-mono text-xs text-muted`} title={code ?? undefined}>
+          {code ?? '—'}
         </td>
 
         <td className={CELL_CLASS}>
@@ -247,14 +249,12 @@ export function BoardRow({
             )}
 
             {kind === 'extra' ? (
-              <span className="shrink-0 rounded-full border border-line bg-surface-sunk px-1.5 text-[10px] text-muted">
-                copia
-              </span>
+              <span className="shrink-0 text-xs text-muted">copia</span>
             ) : null}
             {/* A line from another price book came from a catalogue all the
                 same: calling it "línea libre" read as if staff had typed it. */}
             {kind === 'loose' ? (
-              <span className="shrink-0 rounded-full border border-dashed border-line px-1.5 text-[10px] text-muted">
+              <span className="shrink-0 text-xs text-muted">
                 {line?.priceBookItemId ? 'otro tarifario' : 'línea libre'}
               </span>
             ) : null}

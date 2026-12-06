@@ -37,13 +37,15 @@ export function Sidebar({
 
   return (
     <aside
-      className={`relative hidden shrink-0 flex-col border-r border-shell-line bg-shell text-shell-muted transition-[width] duration-150 md:flex ${
+      className={`relative hidden shrink-0 flex-col bg-shell text-shell-muted transition-[width] duration-150 md:flex ${
         collapsed ? 'w-16' : 'w-60'
       }`}
     >
       {/*
-        The toggle rides the seam between the sidebar and the page, centred
-        on the brand row. Half of it hangs over the edge, which is what makes
+        The toggle rides the seam between the sidebar and the content panel:
+        its centre sits on the panel's left edge, level with the middle of the
+        page header (27px = 8px inset + 1px border + half of 56px, less half
+        of the 20px button). Half of it hangs over the edge, which is what makes
         it read as a handle on the sidebar rather than as one more item
         inside it -- and it costs the nav no room when collapsed.
       */}
@@ -53,7 +55,7 @@ export function Sidebar({
           onClick={toggle}
           aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'}
           aria-expanded={!collapsed}
-          className="absolute top-[22px] -right-2.5 z-20 flex size-5 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition-colors hover:border-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="absolute top-[27px] -right-2.5 z-20 flex size-5 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card transition-colors hover:border-faint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <svg
             width="11"
@@ -73,24 +75,17 @@ export function Sidebar({
       </Tooltip>
 
       <div
-        className={`flex h-16 shrink-0 items-center border-b border-shell-line ${
-          collapsed ? 'justify-center px-0' : 'gap-3 px-4'
-        }`}
+        className={`flex h-18 shrink-0 items-center ${collapsed ? 'justify-center px-0' : 'gap-2.5 px-5'}`}
       >
-        <BrandMark name={tradeName} tone="shell" />
+        <BrandMark name={tradeName} size="sm" />
         {collapsed ? null : (
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-base font-semibold -tracking-[0.01em] text-shell-ink">
-              {tradeName}
-            </span>
-            <span className="text-2xs text-shell-faint">Panel de gestión</span>
-          </span>
+          <span className="truncate text-base font-medium text-shell-ink">{tradeName}</span>
         )}
       </div>
 
       <AdminNav collapsed={collapsed} />
 
-      <div className="mt-auto border-t border-shell-line p-2">
+      <div className="mt-auto px-3 pb-3">
         <UserMenu user={user} collapsed={collapsed} />
       </div>
     </aside>

@@ -9,7 +9,7 @@ import type { Client } from '@/lib/clients/queries'
 import { createClient, updateClient, type ClientFormState } from './actions'
 
 const FIELD_CLASS =
-  'h-9 rounded-md border bg-surface px-2.5 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
+  'h-9 rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
 
 const LABEL_CLASS = 'text-xs font-medium'
 
@@ -100,7 +100,7 @@ function Field({
         className={`${FIELD_CLASS} ${error ? 'border-danger' : 'border-line'}`}
       />
       {error ? (
-        <p id={errorId} className="text-2xs text-danger">
+        <p id={errorId} className="text-xs text-danger">
           {error}
         </p>
       ) : null}
@@ -139,12 +139,12 @@ export function ClientDialog({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] data-[state=open]:animate-[overlay-in_160ms_ease-out]" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-3rem)] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-line bg-surface p-5 shadow-pop">
-          <DialogPrimitive.Title className="text-base font-semibold">
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100vh-3rem)] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-line bg-surface p-6 shadow-pop">
+          <DialogPrimitive.Title className="display text-xl text-ink">
             {editing ? client.fullName : 'Nuevo cliente'}
           </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="pt-1 text-xs text-muted">
-            El correo identifica al cliente: es por donde se le vincula su cuenta del portal.
+          <DialogPrimitive.Description className="pt-2 text-sm text-muted">
+            El correo identifica al cliente: es por donde se le vincula su cuenta del portal
           </DialogPrimitive.Description>
 
           {/*
@@ -204,10 +204,10 @@ function ClientForm({
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-3 pt-4">
+    <form action={formAction} className="flex flex-col gap-4 pt-5">
       {editing ? <input type="hidden" name="id" value={client.id} /> : null}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
         <Field
           label="Nombre"
           name="full_name"
@@ -284,7 +284,7 @@ function ClientForm({
           rows={3}
           maxLength={4000}
           placeholder="Lo que haya que recordar antes de llamar"
-          className="rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+          className="rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
         />
       </div>
 
@@ -300,15 +300,15 @@ function ClientForm({
         </p>
       ) : null}
 
-      <div className="flex items-center gap-2 pt-1">
-        <span className="text-2xs text-faint">
+      <div className="flex items-center gap-2 pt-2">
+        <span className="text-xs text-muted">
           <span className="text-danger">*</span> obligatorio
         </span>
         <div className="ml-auto flex gap-2">
           <DialogPrimitive.Close asChild>
             <button
               type="button"
-              className="flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink-soft hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex h-9 items-center rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Cancelar
             </button>
@@ -316,7 +316,7 @@ function ClientForm({
           <button
             type="submit"
             disabled={pending}
-            className="flex h-8 items-center rounded-md border border-primary bg-primary px-3 text-xs font-medium text-primary-ink hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+            className="flex h-9 items-center rounded-lg border border-primary bg-primary px-3.5 text-sm font-medium text-primary-ink transition-colors hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
           >
             {pending ? 'Guardando…' : editing ? 'Guardar' : 'Crear cliente'}
           </button>
@@ -334,12 +334,12 @@ export function NewClientButton({ label = 'Nuevo cliente' }: { label?: string })
     <>
       <button type="button" onClick={() => setOpen(true)} className={HEADER_PRIMARY_BUTTON_CLASS}>
         <svg
-          width="14"
-          height="14"
+          width="16"
+          height="16"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
+          strokeWidth="1.5"
           strokeLinecap="round"
           aria-hidden="true"
         >
