@@ -116,6 +116,14 @@ cross join (select id from public.companies order by created_at, id limit 1) c
 where p.role = 'admin'
 on conflict (company_id, user_id) do nothing;
 
+do $$
+begin
+  if exists (select 1 from public.clients) and not exists (select 1 from public.company_members) then
+    raise warning 'No admin profile found: the first company has no members. Add its owner by hand.';
+  end if;
+end
+$$;
+
 -- ---------------------------------------------------------------------------
 -- company_id on every business table
 -- ---------------------------------------------------------------------------
@@ -125,6 +133,11 @@ declare
   v_company uuid := (select id from public.companies order by created_at, id limit 1);
   v_table   text;
 begin
+  -- Writing company_id is bookkeeping, not an edit: the "last changed" stamp
+  -- of every quote and of the settings must survive it.
+  alter table public.quotes disable trigger quotes_touch_updated_at;
+  alter table public.company_settings disable trigger company_settings_touch_updated_at;
+
   -- Top level: owned directly. Restrict, so a company with data cannot be
   -- deleted by accident; the temporary default keeps old inserts working.
   foreach v_table in array array['clients', 'projects', 'quotes', 'price_books', 'leads'] loop
@@ -159,6 +172,9 @@ begin
     execute format('update public.%I set company_id = %L', v_table, v_company);
     execute format('alter table public.%I alter column company_id set not null', v_table);
   end loop;
+
+  alter table public.quotes enable trigger quotes_touch_updated_at;
+  alter table public.company_settings enable trigger company_settings_touch_updated_at;
 end
 $$;
 

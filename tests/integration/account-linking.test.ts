@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { adminDb, createClientUser, createUser, defaultCompanyId, LOCAL_ANON_KEY, LOCAL_URL, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, anonDb, createClientUser, createUser, defaultCompanyId, LOCAL_ANON_KEY, LOCAL_URL, resetDatabase, uniqueEmail } from './helpers/db'
 
 beforeAll(resetDatabase)
 afterAll(resetDatabase)
@@ -143,6 +143,27 @@ describe('account linking', () => {
     const { data: all } = await adminDb().from('clients').select().eq('email', email)
     expect(all).toHaveLength(1)
     expect(all![0]!.id).toBe(before!.id)
+  })
+
+  it('still lets a person sign in when their new address matches a second record of the same company', async () => {
+    // Linked in the company as one address; the account then moves to another
+    // address that the same company also has written down, unlinked. A
+    // company links a person once, so the second record stays as it is -- and
+    // above all the sign-in, which runs the linking trigger, must not fail.
+    const before = uniqueEmail('antes')
+    const after = uniqueEmail('despues')
+    const { id } = await createClientUser(before)
+    await adminDb()
+      .from('clients')
+      .insert({ company_id: await defaultCompanyId(), email: after, full_name: 'Segunda ficha' })
+    const moved = await adminDb().auth.admin.updateUserById(id, { email: after, email_confirm: true })
+    expect(moved.error).toBeNull()
+
+    const session = await anonDb().auth.signInWithPassword({ email: after, password: 'test-password-123' })
+
+    expect(session.error).toBeNull()
+    const { data } = await adminDb().from('clients').select('user_id').eq('email', after).single()
+    expect(data!.user_id).toBeNull()
   })
 
   it('ignores an admin role claim in signup metadata', async () => {
