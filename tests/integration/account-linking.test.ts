@@ -36,6 +36,18 @@ async function createUserWithMetadata(
 }
 
 describe('account linking', () => {
+  it('refuses a public sign-up: accounts come from invitations only', async () => {
+    // supabase/config.toml closes sign-ups; signing in with a password must
+    // still work, which every other test here relies on.
+    const { data, error } = await anonDb().auth.signUp({
+      email: uniqueEmail('self-signup'),
+      password: 'test-password-123',
+    })
+
+    expect(error).not.toBeNull()
+    expect(data.user).toBeNull()
+  })
+
   it('creates a profile with the client role', async () => {
     const { id } = await createUser(uniqueEmail('newcomer'))
     const { data } = await adminDb().from('profiles').select().eq('id', id).single()
