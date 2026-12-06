@@ -53,13 +53,63 @@ export async function createUser(
   return { id: data.user.id, db }
 }
 
-/** Promotes a user to the admin role. */
+export type CompanyRole = 'owner' | 'admin' | 'staff'
+
+/**
+ * The company 0020_companies.sql made from the data that was already there.
+ * Fixtures that do not care which company they belong to land in it, and
+ * resetDatabase keeps it.
+ */
+export async function defaultCompanyId(): Promise<string> {
+  const { data, error } = await adminDb()
+    .from('companies')
+    .select('id')
+    .order('created_at')
+    .order('id')
+    .limit(1)
+    .single()
+  if (error) throw error
+  return data.id as string
+}
+
+/** A second (third, ...) company with its own settings row. */
+export async function createCompany(tradeName = 'Talleres Vidal'): Promise<string> {
+  const admin = adminDb()
+  const { data, error } = await admin.from('companies').insert({}).select('id').single()
+  if (error) throw error
+  const settings = await admin
+    .from('company_settings')
+    .insert({ company_id: data.id, trade_name: tradeName })
+  if (settings.error) throw settings.error
+  return data.id as string
+}
+
+/** Makes a user a member of a company. */
+export async function addMember(
+  companyId: string,
+  userId: string,
+  role: CompanyRole = 'admin',
+): Promise<void> {
+  const { error } = await adminDb()
+    .from('company_members')
+    .upsert({ company_id: companyId, user_id: userId, role }, { onConflict: 'company_id,user_id' })
+  if (error) throw error
+}
+
+/**
+ * Promotes a user to staff of the default company, as an admin.
+ *
+ * Writes both the old marker (profiles.role, still read by is_admin()) and the
+ * membership that replaces it, so every suite keeps working while the two
+ * live side by side.
+ */
 export async function makeAdmin(userId: string): Promise<void> {
   const { error } = await adminDb()
     .from('profiles')
     .update({ role: 'admin' })
     .eq('id', userId)
   if (error) throw error
+  await addMember(await defaultCompanyId(), userId, 'admin')
 }
 
 /** Deletes every row created by tests, in foreign-key-safe order. */
@@ -92,6 +142,15 @@ export async function resetDatabase(): Promise<void> {
       .gte('created_at', '1900-01-01')
     if (error && error.code !== 'PGRST116') throw error
   }
+  // Companies the tests made, with what they own. Settings, members and
+  // reference counters go with their company; price books are restricted,
+  // so they go first.
+  const keep = await defaultCompanyId()
+  const books = await admin.from('price_books').delete().neq('company_id', keep)
+  if (books.error) throw books.error
+  const companies = await admin.from('companies').delete().neq('id', keep)
+  if (companies.error) throw companies.error
+
   const { data } = await admin.auth.admin.listUsers()
   for (const user of data?.users ?? []) {
     await admin.auth.admin.deleteUser(user.id)
