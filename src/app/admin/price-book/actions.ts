@@ -1,5 +1,6 @@
 'use server'
 
+import { GONE_MESSAGE } from '@/app/admin/action-state'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
@@ -105,7 +106,7 @@ export async function updateGroup(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -117,14 +118,17 @@ export async function updateGroup(
     return { error: firstIssue(parsed.error) }
   }
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from('price_book_groups')
     .update({ name: parsed.data.name, position: parsed.data.position })
     .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error, DUPLICATE_GROUP_NAME) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   // Every book's screen, because most of these writes know the row they
   // touched but not which catalogue it hangs from.
@@ -146,18 +150,24 @@ export async function deleteGroup(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
     return { error: INVALID_GROUP_ID }
   }
 
-  const { error } = await supabase.from('price_book_groups').delete().eq('id', id)
+  const { data: changed, error } = await supabase
+    .from('price_book_groups')
+    .delete()
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error, DUPLICATE_GROUP_NAME) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   // Every book's screen, because most of these writes know the row they
   // touched but not which catalogue it hangs from.
@@ -199,7 +209,7 @@ export async function updateItem(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -211,14 +221,17 @@ export async function updateItem(
     return { error: firstIssue(parsed.error) }
   }
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from('price_book_items')
     .update(itemInputToRow(parsed.data))
     .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error, DUPLICATE_ITEM_CODE) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   // Every book's screen, because most of these writes know the row they
   // touched but not which catalogue it hangs from.
@@ -236,7 +249,7 @@ export async function setItemActive(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -248,14 +261,17 @@ export async function setItemActive(
   // "absent means false" case to account for here.
   const isActive = formData.get('is_active') === 'true'
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from('price_book_items')
     .update({ is_active: isActive })
     .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error, DUPLICATE_ITEM_CODE) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   // Every book's screen, because most of these writes know the row they
   // touched but not which catalogue it hangs from.
@@ -277,18 +293,24 @@ export async function deleteItem(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
     return { error: INVALID_ITEM_ID }
   }
 
-  const { error } = await supabase.from('price_book_items').delete().eq('id', id)
+  const { data: changed, error } = await supabase
+    .from('price_book_items')
+    .delete()
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error, DUPLICATE_ITEM_CODE) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   // Every book's screen, because most of these writes know the row they
   // touched but not which catalogue it hangs from.

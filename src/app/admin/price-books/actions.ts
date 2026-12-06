@@ -1,5 +1,6 @@
 'use server'
 
+import { GONE_MESSAGE } from '@/app/admin/action-state'
 import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
 import { z } from 'zod'
@@ -86,7 +87,7 @@ export async function updatePriceBook(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -98,17 +99,20 @@ export async function updatePriceBook(
     return { error: parsed.error.issues[0]?.message ?? 'Revisa los datos.' }
   }
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from('price_books')
     .update({
       name: parsed.data.name,
       description: parsed.data.description === '' ? null : parsed.data.description,
     })
     .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidatePath('/admin/price-books')
   revalidatePath(`/admin/price-books/${id}`)
@@ -130,18 +134,24 @@ export async function deletePriceBook(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
     return { error: INVALID_ID }
   }
 
-  const { error } = await supabase.from('price_books').delete().eq('id', id)
+  const { data: changed, error } = await supabase
+    .from('price_books')
+    .delete()
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidatePath('/admin/price-books')
   return { error: null }

@@ -1,5 +1,6 @@
 'use server'
 
+import { GONE_MESSAGE } from '@/app/admin/action-state'
 import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
 import type { ActionState } from '@/app/admin/action-state'
@@ -80,7 +81,7 @@ export async function updateClient(
   _previous: ClientFormState,
   formData: FormData,
 ): Promise<ClientFormState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -92,14 +93,17 @@ export async function updateClient(
     return { error: firstIssue(parsed.error), fields: fieldIssues(parsed.error) }
   }
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from('clients')
     .update(clientInputToRow(parsed.data))
     .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidatePath('/admin/clients')
   revalidatePath(`/admin/clients/${id}`)
@@ -124,17 +128,23 @@ export async function deleteClient(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
     return { error: INVALID_ID }
   }
 
-  const { error } = await supabase.from('clients').delete().eq('id', id)
+  const { data: changed, error } = await supabase
+    .from('clients')
+    .delete()
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
   if (error) {
     return { error: describeWriteError(error) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidatePath('/admin/clients')
   return { error: null }

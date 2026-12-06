@@ -1,5 +1,6 @@
 'use server'
 
+import { GONE_MESSAGE } from '@/app/admin/action-state'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { PostgrestError } from '@supabase/supabase-js'
@@ -131,7 +132,7 @@ export async function updateQuote(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -150,6 +151,7 @@ export async function updateQuote(
     .from('quotes')
     .select('status')
     .eq('id', id)
+    .eq('company_id', companyId)
     .maybeSingle()
 
   if (readError) {
@@ -168,11 +170,17 @@ export async function updateQuote(
     }
   }
 
-  const { error } = await supabase.from('quotes').update(quoteInputToRow(parsed.data)).eq('id', id)
+  const { data: changed, error } = await supabase
+    .from('quotes')
+    .update(quoteInputToRow(parsed.data))
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error, 'No se pudo guardar el presupuesto.') }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidatePath('/admin/quotes')
   revalidatePath(`/admin/quotes/${id}`)
@@ -258,7 +266,7 @@ export async function sendQuoteToClient(
   _previous: SendQuoteState,
   formData: FormData,
 ): Promise<SendQuoteState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -271,6 +279,7 @@ export async function sendQuoteToClient(
       'company_id, reference, title, status, valid_until, access_token, client_id, clients(full_name, email)',
     )
     .eq('id', id)
+    .eq('company_id', companyId)
     .maybeSingle()
 
   if (readError) {
@@ -387,7 +396,7 @@ export async function duplicateQuote(
   _previous: DuplicateQuoteState,
   formData: FormData,
 ): Promise<DuplicateQuoteState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -400,6 +409,7 @@ export async function duplicateQuote(
       'company_id, client_id, title, start_date_planned, valid_until, client_notes, internal_notes, vat_rate, quote_items(price_book_item_id, group_name, name, description, unit, quantity, unit_cost, unit_price, discount_pct, is_recommended, position), quote_groups(name, position, display)',
     )
     .eq('id', id)
+    .eq('company_id', companyId)
     .maybeSingle()
 
   if (readError) {
@@ -498,17 +508,23 @@ export async function deleteQuote(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const { supabase } = await requireStaff()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
     return { error: INVALID_ID }
   }
 
-  const { error } = await supabase.from('quotes').delete().eq('id', id)
+  const { data: changed, error } = await supabase
+    .from('quotes')
+    .delete()
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
   if (error) {
     return { error: describeWriteError(error, 'No se pudo borrar el presupuesto.') }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidatePath('/admin/quotes')
   redirect('/admin/quotes')
