@@ -9,7 +9,7 @@ export type NavItem = { href: string; label: string; icon: ReactNode }
 
 /**
  * One list, drawn in two places: the daily work under a single "Gestión"
- * heading, and Ajustes on its own at the foot (see AdminNav). The day
+ * heading, and Equipo and Ajustes at the foot (see AdminNav). The day
  * Proyectos lands it joins the work. Only routes that exist are here -- a
  * sidebar that offers a dead link teaches staff to distrust the whole thing.
  *
@@ -53,6 +53,17 @@ export const ITEMS: NavItem[] = [
     ),
   },
   {
+    href: '/admin/team',
+    label: 'Equipo',
+    icon: (
+      <>
+        <circle cx="6" cy="5.8" r="2.3" />
+        <path d="M1.9 13.2c0-2.1 1.8-3.5 4.1-3.5s4.1 1.4 4.1 3.5" />
+        <path d="M10.4 3.7a2.3 2.3 0 0 1 0 4.3M11.9 9.9c1.3.4 2.2 1.6 2.2 3.3" />
+      </>
+    ),
+  },
+  {
     href: '/admin/settings',
     label: 'Ajustes',
     icon: (
@@ -71,7 +82,13 @@ export const ITEMS: NavItem[] = [
  * `startsWith` alone would also match a future `/admin/price-book-archive`.
  */
 /** Screens only admins and owners open: the pages redirect anyone else. */
-export const MANAGE_ONLY = new Set(['/admin/settings'])
+export const MANAGE_ONLY = new Set(['/admin/team', '/admin/settings'])
+
+/**
+ * Five tabs is what a phone's bottom bar holds. Equipo is the one left out:
+ * it is reached from Ajustes there, and it is not a screen for every day.
+ */
+export const MOBILE_HIDDEN = new Set(['/admin/team'])
 
 export function isCurrent(pathname: string, href: string): boolean {
   if (href === '/admin') return pathname === '/admin'
@@ -129,7 +146,7 @@ function NavLink({ item, collapsed, current }: { item: NavItem; collapsed: boole
 export function AdminNav({ collapsed, canManage }: { collapsed: boolean; canManage: boolean }) {
   const pathname = usePathname()
   const main = ITEMS.filter((item) => !MANAGE_ONLY.has(item.href))
-  // Ajustes is for admins and owners; staff would only be bounced back.
+  // Equipo and Ajustes are for admins and owners; staff would only be bounced back.
   const footer = canManage ? ITEMS.filter((item) => MANAGE_ONLY.has(item.href)) : []
 
   return (

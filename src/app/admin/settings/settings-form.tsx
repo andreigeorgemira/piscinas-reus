@@ -1,8 +1,9 @@
 'use client'
 
-import { useActionState, useId, useState, type ReactNode } from 'react'
+import { useActionState, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { idleState, type ActionState } from '@/app/admin/action-state'
+import { FormSection } from '@/app/admin/form-section'
 import { HEADER_PRIMARY_BUTTON_CLASS } from '@/app/admin/price-book/ui'
 import { VatField } from '@/app/admin/quotes/vat-field'
 import type { CompanySettings } from '@/lib/settings/queries'
@@ -63,18 +64,6 @@ const FIELD_CLASS =
 
 function fieldClass(error: unknown, extra = 'h-9'): string {
   return `${FIELD_CLASS} ${extra} ${error ? 'border-danger' : 'border-line'}`
-}
-
-function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-  return (
-    <section className="grid gap-5 border-t border-line-soft py-8 first:border-t-0 first:pt-0 md:grid-cols-[16rem_1fr] md:gap-8">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-medium text-ink">{title}</h2>
-        <p className="text-xs leading-5 text-muted">{description}</p>
-      </div>
-      <div className="grid content-start gap-x-4 gap-y-5 sm:grid-cols-2">{children}</div>
-    </section>
-  )
 }
 
 /**
@@ -149,15 +138,15 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
 
   return (
     <form action={formAction} className="w-full max-w-5xl px-4 pt-6 md:px-8 md:pt-8">
-      <Section
+      <FormSection
         title="Empresa"
         description="Lo que encabeza cada presupuesto: en el PDF, en el enlace del cliente y en el correo"
       >
         {field('trade_name', 'Nombre comercial', { required: true, maxLength: 120, placeholder: 'Mi Empresa' })}
         {field('tagline', 'Actividad', { maxLength: 200, placeholder: 'Reformas y mantenimiento' })}
-      </Section>
+      </FormSection>
 
-      <Section
+      <FormSection
         title="Datos fiscales"
         description="Razón social y NIF/CIF del emisor. Salen bajo el nombre comercial en el PDF y en la página del cliente."
       >
@@ -171,15 +160,15 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
         {field('postal_code', 'Código postal', { maxLength: 5, inputMode: 'numeric', placeholder: '43201' })}
         {field('city', 'Localidad', { maxLength: 120, placeholder: 'Localidad' })}
         {field('province', 'Provincia', { maxLength: 120, placeholder: 'Provincia' })}
-      </Section>
+      </FormSection>
 
-      <Section title="Contacto" description="Para que el cliente sepa a quién llamar o escribir">
+      <FormSection title="Contacto" description="Para que el cliente sepa a quién llamar o escribir">
         {field('phone', 'Teléfono', { maxLength: 40, inputMode: 'tel', placeholder: '977 00 00 00' })}
         {field('email', 'Correo', { maxLength: 200, inputMode: 'email', placeholder: 'hola@miempresa.es' })}
         {field('website', 'Web', { maxLength: 200, inputMode: 'url', placeholder: 'miempresa.es', wide: true })}
-      </Section>
+      </FormSection>
 
-      <Section
+      <FormSection
         title="IVA"
         description="El tipo con el que nace cada presupuesto nuevo. Cada presupuesto guarda el suyo y se puede cambiar en 'Datos': cambiar esto no toca los que ya existen."
       >
@@ -190,9 +179,9 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
           label="IVA por defecto"
           hint="Cualquier porcentaje; vacío, sin IVA. Los precios del tarifario son siempre sin IVA."
         />
-      </Section>
+      </FormSection>
 
-      <Section
+      <FormSection
         title="Presupuestos"
         description="La letra pequeña que cierra cada página del PDF y la página del cliente"
       >
@@ -212,7 +201,7 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
           />
           {fields.quoteFooter ? <p className="text-xs text-danger">{fields.quoteFooter}</p> : null}
         </div>
-      </Section>
+      </FormSection>
 
       {/*
         The one primary on the screen, kept in reach: the bar sticks to the foot

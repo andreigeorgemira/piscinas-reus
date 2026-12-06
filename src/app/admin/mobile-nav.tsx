@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BrandMark } from '@/components/ui/brand-mark'
-import { isCurrent, ITEMS, MANAGE_ONLY } from './admin-nav'
+import { isCurrent, ITEMS, MANAGE_ONLY, MOBILE_HIDDEN } from './admin-nav'
 import { UserMenu, type AdminUser } from './user-menu'
 
 /**
@@ -26,7 +26,9 @@ export function MobileTopBar({ tradeName, user }: { tradeName: string; user: Adm
 
 export function MobileNav({ canManage }: { canManage: boolean }) {
   const pathname = usePathname()
-  const items = canManage ? ITEMS : ITEMS.filter((item) => !MANAGE_ONLY.has(item.href))
+  const items = ITEMS.filter(
+    (item) => !MOBILE_HIDDEN.has(item.href) && (canManage || !MANAGE_ONLY.has(item.href)),
+  )
 
   return (
     <nav

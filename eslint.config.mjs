@@ -12,7 +12,13 @@ const eslintConfig = defineConfig([
     // allowed only where a reviewer has said so: add the file below, with a
     // reason, rather than disabling the rule inline.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/supabase/admin.ts", "src/lib/supabase/admin.test.ts"],
+    ignores: [
+      "src/lib/supabase/admin.ts",
+      "src/lib/supabase/admin.test.ts",
+      // Issues invitation link tokens and makes the invited account: steps no
+      // signed-in person may take for themselves (0022_team.sql explains why).
+      "src/lib/invitations/service.ts",
+    ],
     rules: {
       "no-restricted-imports": [
         "error",

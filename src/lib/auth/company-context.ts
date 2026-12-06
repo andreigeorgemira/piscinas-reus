@@ -9,6 +9,13 @@ export type CompanyRole = (typeof COMPANY_ROLES)[number]
 
 export type Membership = { companyId: string; role: CompanyRole }
 
+/** How each role is named on screen and in email. */
+export const ROLE_LABELS: Record<CompanyRole, string> = {
+  owner: 'Propietario',
+  admin: 'Administrador',
+  staff: 'Equipo',
+}
+
 /** What each role may do includes everything the roles below it may. */
 const RANK: Record<CompanyRole, number> = { staff: 1, admin: 2, owner: 3 }
 

@@ -8,6 +8,7 @@ import { Sidebar } from './sidebar'
 import { SIDEBAR_COOKIE } from './sidebar-cookie'
 import type { AdminUser } from './user-menu'
 import { readTradeName } from '@/lib/settings/brand'
+import { listCompanyNames } from '@/lib/team/queries'
 
 /**
  * The frame every admin screen renders inside: a sidebar on the left, the
@@ -30,7 +31,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
     // company in it.
     return null
   }
-  const { supabase, companyId, role } = staff
+  const { supabase, companyId, role, memberships } = staff
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -42,13 +43,29 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
     ? await supabase.from('profiles').select('full_name, phone').eq('id', user.id).single()
     : { data: null }
 
+  // Names for the switcher, read only when there is something to switch to.
+  const names =
+    memberships.length > 1
+      ? await listCompanyNames(
+          supabase,
+          memberships.map((membership) => membership.companyId),
+        )
+      : new Map<string, string>()
+
   const adminUser: AdminUser = {
     email: user?.email ?? '',
     fullName: profile?.full_name ?? '',
     phone: profile?.phone ?? '',
     role,
+    companies: memberships
+      .map((membership) => ({
+        id: membership.companyId,
+        name: names.get(membership.companyId) ?? 'Empresa sin nombre',
+        active: membership.companyId === companyId,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'es')),
   }
-  // Ajustes, and later the team, are for admins and owners.
+  // Equipo and Ajustes are for admins and owners.
   const canManage = hasRole(role, 'admin')
 
   const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === 'collapsed'
