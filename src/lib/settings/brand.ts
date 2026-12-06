@@ -18,13 +18,17 @@ export function initialsOf(name: string): string {
 }
 
 /**
- * The trade name, or null when it cannot be read. Never throws: the places that
- * show it (the sign-in screen, the sidebar) must still render with no
- * database behind them, and they fall back to a generic label.
+ * A company's trade name, or null when it cannot be read. Never throws: the
+ * sidebar and the tab title must still render when the read fails, and they
+ * fall back to a generic label.
  */
-export async function readTradeName(supabase: SupabaseClient): Promise<string | null> {
+export async function readTradeName(supabase: SupabaseClient, companyId: string): Promise<string | null> {
   try {
-    const { data, error } = await supabase.from('company_settings').select('trade_name').eq('id', true).maybeSingle()
+    const { data, error } = await supabase
+      .from('company_settings')
+      .select('trade_name')
+      .eq('company_id', companyId)
+      .maybeSingle()
     if (error || !data) return null
     return (data as { trade_name: string }).trade_name
   } catch {

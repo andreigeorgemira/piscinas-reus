@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
 import type { ActionState } from '@/app/admin/action-state'
 import { readUuid } from '@/app/admin/form-values'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { readConcepts, syncPositions } from '@/lib/quotes/positions'
 import {
   firstIssue,
@@ -64,7 +64,7 @@ export async function toggleConcept(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const quoteId = readUuid(formData, 'quote_id')
   const conceptId = readUuid(formData, 'concept_id')
@@ -140,7 +140,7 @@ export async function duplicateLine(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   const quoteId = readUuid(formData, 'quote_id')
@@ -182,7 +182,7 @@ export async function addSectionLine(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const quoteId = readUuid(formData, 'quote_id')
   if (quoteId === null) return { error: INVALID_QUOTE }
@@ -225,7 +225,7 @@ export async function updateLine(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   const quoteId = readUuid(formData, 'quote_id')
@@ -265,7 +265,7 @@ export async function setLineKind(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   const quoteId = readUuid(formData, 'quote_id')
@@ -295,7 +295,7 @@ export async function deleteLine(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   const quoteId = readUuid(formData, 'quote_id')

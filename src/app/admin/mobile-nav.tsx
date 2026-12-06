@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { BrandMark } from '@/components/ui/brand-mark'
-import { isCurrent, ITEMS } from './admin-nav'
+import { isCurrent, ITEMS, MANAGE_ONLY } from './admin-nav'
 import { UserMenu, type AdminUser } from './user-menu'
 
 /**
@@ -24,15 +24,16 @@ export function MobileTopBar({ tradeName, user }: { tradeName: string; user: Adm
   )
 }
 
-export function MobileNav() {
+export function MobileNav({ canManage }: { canManage: boolean }) {
   const pathname = usePathname()
+  const items = canManage ? ITEMS : ITEMS.filter((item) => !MANAGE_ONLY.has(item.href))
 
   return (
     <nav
       aria-label="Secciones"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] md:hidden"
+      className={`fixed inset-x-0 bottom-0 z-40 grid ${items.length === 5 ? 'grid-cols-5' : 'grid-cols-4'} border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] md:hidden`}
     >
-      {ITEMS.map((item) => {
+      {items.map((item) => {
         const current = isCurrent(pathname, item.href)
         return (
           <Link

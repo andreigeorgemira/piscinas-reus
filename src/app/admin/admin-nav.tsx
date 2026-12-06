@@ -70,6 +70,9 @@ export const ITEMS: NavItem[] = [
  * exact match for the dashboard root and a segment-boundary match below it -
  * `startsWith` alone would also match a future `/admin/price-book-archive`.
  */
+/** Screens only admins and owners open: the pages redirect anyone else. */
+export const MANAGE_ONLY = new Set(['/admin/settings'])
+
 export function isCurrent(pathname: string, href: string): boolean {
   if (href === '/admin') return pathname === '/admin'
   return pathname === href || pathname.startsWith(`${href}/`)
@@ -123,10 +126,11 @@ function NavLink({ item, collapsed, current }: { item: NavItem; collapsed: boole
  * first thing in the column, and the one they visit once a year waits by the
  * account menu where configuration is usually looked for.
  */
-export function AdminNav({ collapsed }: { collapsed: boolean }) {
+export function AdminNav({ collapsed, canManage }: { collapsed: boolean; canManage: boolean }) {
   const pathname = usePathname()
-  const main = ITEMS.filter((item) => item.href !== '/admin/settings')
-  const footer = ITEMS.filter((item) => item.href === '/admin/settings')
+  const main = ITEMS.filter((item) => !MANAGE_ONLY.has(item.href))
+  // Ajustes is for admins and owners; staff would only be bounced back.
+  const footer = canManage ? ITEMS.filter((item) => MANAGE_ONLY.has(item.href)) : []
 
   return (
     <nav aria-label="Principal" className="flex min-h-0 flex-1 flex-col px-3 pt-2 pb-3">

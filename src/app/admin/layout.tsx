@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { AdminProviders } from '@/components/ui/providers'
-import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { hasRole } from '@/lib/auth/company-context'
+import { getStaffContext } from '@/lib/auth/require-staff'
 import { MobileNav, MobileTopBar } from './mobile-nav'
 import { Sidebar } from './sidebar'
 import { SIDEBAR_COOKIE } from './sidebar-cookie'
@@ -16,37 +17,47 @@ import { readTradeName } from '@/lib/settings/brand'
  * header are sized so their baselines line up across the seam.
  *
  * This does not gate anything. The route guard in
- * src/lib/supabase/middleware.ts and requireAdmin in each page are the two
+ * src/lib/supabase/middleware.ts and requireStaff in each page are the two
  * places that decide who gets in; a layout that redirected as well would
  * simply be a third copy of the same rule to keep in sync.
  */
 export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
-  const supabase = await createServerSupabaseClient()
+  const staff = await getStaffContext()
+  if (!staff) {
+    // The route guard has already sent outsiders away; reaching this means
+    // the membership read failed between the two, and the page's own
+    // requireStaff will redirect. Render nothing rather than a frame with no
+    // company in it.
+    return null
+  }
+  const { supabase, companyId, role } = staff
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // The profile carries the name and the role the sidebar shows. A missing
+  // The profile carries the name the sidebar shows. A missing
   // row is not an error worth a broken screen: the menu falls back to the
   // address, which is always there.
   const { data: profile } = user
-    ? await supabase.from('profiles').select('full_name, phone, role').eq('id', user.id).single()
+    ? await supabase.from('profiles').select('full_name, phone').eq('id', user.id).single()
     : { data: null }
 
   const adminUser: AdminUser = {
     email: user?.email ?? '',
     fullName: profile?.full_name ?? '',
     phone: profile?.phone ?? '',
-    role: profile?.role ?? 'admin',
+    role,
   }
+  // Ajustes, and later the team, are for admins and owners.
+  const canManage = hasRole(role, 'admin')
 
   const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === 'collapsed'
-  const tradeName = (await readTradeName(supabase)) ?? 'Mi empresa'
+  const tradeName = (await readTradeName(supabase, companyId)) ?? 'Mi empresa'
 
   return (
     <AdminProviders>
       <div className="flex h-dvh overflow-hidden bg-shell text-ink">
-        <Sidebar defaultCollapsed={collapsed} user={adminUser} tradeName={tradeName} />
+        <Sidebar defaultCollapsed={collapsed} user={adminUser} tradeName={tradeName} canManage={canManage} />
         {/*
           The page is a panel set into the shell: inset 8px, a hairline and a
           card shadow, so the sidebar reads as the desk and the page as the
@@ -57,7 +68,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
           <MobileTopBar tradeName={tradeName} user={adminUser} />
           {children}
         </main>
-        <MobileNav />
+        <MobileNav canManage={canManage} />
       </div>
     </AdminProviders>
   )
@@ -68,7 +79,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
  * · Reformas Ruiz" rather than the name of whoever installed the app.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const supabase = await createServerSupabaseClient()
-  const tradeName = (await readTradeName(supabase)) ?? 'Panel'
+  const staff = await getStaffContext()
+  const tradeName = (staff && (await readTradeName(staff.supabase, staff.companyId))) ?? 'Panel'
   return { title: { default: tradeName, template: `%s · ${tradeName}` } }
 }

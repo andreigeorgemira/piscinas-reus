@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import type { ActionState } from '@/app/admin/action-state'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import {
   companySettingsFromForm,
   companySettingsSchema,
@@ -26,17 +26,25 @@ export async function updateCompanySettings(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  // Ajustes are for admins and owners; staff do the daily work.
+  const { supabase, companyId } = await requireStaff('admin')
 
   const parsed = companySettingsSchema.safeParse(companySettingsFromForm(formData))
   if (!parsed.success) {
     return { error: firstIssue(parsed.error), fields: fieldIssues(parsed.error) }
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('company_settings')
     .update(companySettingsToRow(parsed.data))
-    .eq('id', true)
+    .eq('company_id', companyId)
+    .select('company_id')
+
+  // An update RLS filters out is not an error, just zero rows: read it as the
+  // refusal it is rather than telling the person their changes were saved.
+  if (!error && (data ?? []).length === 0) {
+    return { error: 'No tienes permiso para cambiar los ajustes.' }
+  }
 
   if (error) {
     console.error('company settings write failed', error)

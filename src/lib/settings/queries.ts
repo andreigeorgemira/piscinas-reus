@@ -11,16 +11,17 @@ const SETTINGS_SELECT =
   'trade_name, tagline, legal_name, tax_id, address, postal_code, city, province, phone, email, website, quote_footer, default_vat_rate'
 
 /**
- * The one row of public.company_settings, for staff.
+ * One company's row of public.company_settings, for its staff.
  *
- * Throws when it cannot be read: the migration creates the row and nothing can
- * delete it, so its absence is a broken deployment, not a state to render.
+ * Throws when it cannot be read: every company is created with its row and
+ * nothing deletes it short of deleting the company, so its absence is a
+ * broken deployment, not a state to render.
  */
-export async function getCompanySettings(supabase: SupabaseClient): Promise<CompanySettings> {
+export async function getCompanySettings(supabase: SupabaseClient, companyId: string): Promise<CompanySettings> {
   const { data, error } = await supabase
     .from('company_settings')
     .select(SETTINGS_SELECT)
-    .eq('id', true)
+    .eq('company_id', companyId)
     .single()
 
   if (error) throw error

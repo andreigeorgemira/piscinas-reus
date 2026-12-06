@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { ActionState } from '@/app/admin/price-book/action-state'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 
 export type { ActionState }
 
@@ -50,7 +50,7 @@ export async function createPriceBook(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const parsed = readInput(formData)
   if (!parsed.success) {
@@ -62,11 +62,13 @@ export async function createPriceBook(
   const { data: last } = await supabase
     .from('price_books')
     .select('position')
+    .eq('company_id', companyId)
     .order('position', { ascending: false })
     .limit(1)
     .maybeSingle()
 
   const { error } = await supabase.from('price_books').insert({
+    company_id: companyId,
     name: parsed.data.name,
     description: parsed.data.description === '' ? null : parsed.data.description,
     position: (last?.position ?? 0) + 1,
@@ -84,7 +86,7 @@ export async function updatePriceBook(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -128,7 +130,7 @@ export async function deletePriceBook(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {

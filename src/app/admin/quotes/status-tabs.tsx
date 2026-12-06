@@ -5,12 +5,14 @@ import { QUOTE_STATUS_LABELS, QUOTE_STATUSES, type QuoteStatus } from '@/lib/quo
 /** How many quotes each status holds, counted without reading a row. */
 export async function countQuotesByStatus(
   supabase: SupabaseClient,
+  companyId: string,
 ): Promise<Record<QuoteStatus | 'all', number>> {
   const counts = await Promise.all(
     QUOTE_STATUSES.map((status) =>
       supabase
         .from('quotes')
         .select('id', { count: 'exact', head: true })
+        .eq('company_id', companyId)
         .eq('status', status)
         .then(({ count }) => count ?? 0),
     ),

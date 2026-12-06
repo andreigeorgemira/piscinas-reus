@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import type { ProfileState } from './profile-state'
 
 // Re-exported so callers read the contract off this module. Only the type: a
@@ -30,7 +30,7 @@ export async function updateProfile(
   _previous: ProfileState,
   formData: FormData,
 ): Promise<ProfileState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const parsed = profileSchema.safeParse({
     full_name: String(formData.get('full_name') ?? ''),

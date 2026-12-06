@@ -174,7 +174,7 @@ function toItem(row: ItemRow): PriceBookItem {
  *
  * RLS on both tables is admin-only (supabase/migrations/0003_rls_policies.sql),
  * so a caller who isn't staff simply matches no rows on either query. That is
- * the desired behaviour: a caller that forgot to gate with requireAdmin
+ * the desired behaviour: a caller that forgot to gate with requireStaff
  * renders an empty page rather than an error that leaks the catalogue's shape.
  */
 export async function listPriceBook(
@@ -334,10 +334,11 @@ type PriceBookRow = {
  * and the first thing anyone wants to know about a catalogue is how big it
  * is.
  */
-export async function listPriceBooks(supabase: SupabaseClient): Promise<PriceBook[]> {
+export async function listPriceBooks(supabase: SupabaseClient, companyId: string): Promise<PriceBook[]> {
   const { data, error } = await supabase
     .from('price_books')
     .select('id, name, description, position, created_at, price_book_groups(count), price_book_items(count)')
+    .eq('company_id', companyId)
     .order('position')
     .order('name')
 
@@ -354,15 +355,20 @@ export async function listPriceBooks(supabase: SupabaseClient): Promise<PriceBoo
   }))
 }
 
-/** One price book by id, or null when it does not exist (or RLS hides it). */
+/**
+ * One price book of the company being worked in, or null when it does not
+ * exist, RLS hides it, or it belongs to another company.
+ */
 export async function getPriceBook(
   supabase: SupabaseClient,
+  companyId: string,
   id: string,
 ): Promise<PriceBook | null> {
   const { data, error } = await supabase
     .from('price_books')
     .select('id, name, description, position, created_at, price_book_groups(count), price_book_items(count)')
     .eq('id', id)
+    .eq('company_id', companyId)
     .maybeSingle()
 
   if (error) throw error

@@ -11,7 +11,7 @@ import { NewGroupForm } from '@/app/admin/price-book/new-group-form'
 import { ACTION_BAR_FORM_ID, ActionBar, FilterChip } from '@/components/ui/action-bar'
 import { PAGE_SIZES, Paginator } from '@/components/ui/paginator'
 import { DataTable, TableEmpty } from '@/components/ui/table'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { parseDecimal } from '@/lib/price-book/decimal'
 import {
   getPriceBook,
@@ -95,9 +95,9 @@ export default async function PriceBookDetailPage({
     return queryString ? `${base}?${queryString}` : base
   }
 
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
-  const book = await getPriceBook(supabase, id)
+  const book = await getPriceBook(supabase, companyId, id)
   if (!book) {
     notFound()
   }

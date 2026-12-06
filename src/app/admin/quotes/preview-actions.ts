@@ -1,6 +1,6 @@
 'use server'
 
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { toQuotePreview, type QuotePreview } from '@/lib/quotes/preview'
 import { getQuote } from '@/lib/quotes/queries'
 
@@ -19,9 +19,9 @@ export async function loadQuotePreview(
 ): Promise<{ preview: QuotePreview } | { error: string }> {
   if (typeof id !== 'string' || !UUID.test(id)) return { error: 'El presupuesto no es válido.' }
 
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
   try {
-    const quote = await getQuote(supabase, id)
+    const quote = await getQuote(supabase, companyId, id)
     if (!quote) return { error: 'Ese presupuesto ya no existe.' }
     return { preview: toQuotePreview(quote) }
   } catch (error) {

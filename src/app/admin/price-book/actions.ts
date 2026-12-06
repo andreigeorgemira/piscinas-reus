@@ -1,8 +1,9 @@
 'use server'
 
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { idleState, type ActionState, type MoveState } from './action-state'
 import {
   firstIssue,
@@ -48,7 +49,7 @@ function readId(formData: FormData, field: string): string | null {
  * same code fires for a duplicate group name, a duplicate item code, and
  * later constraints this file doesn't know about yet) and `42501`
  * (RLS/permission refusal - reachable only if a non-admin bypasses the UI
- * and posts to the action directly, since requireAdmin already turned away
+ * and posts to the action directly, since requireStaff already turned away
  * everyone else). Anything else is logged for the developer and shown as a
  * generic message, because the driver's own text names constraints and
  * columns that belong in a log, not on a staff member's screen.
@@ -69,7 +70,7 @@ export async function createGroup(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const parsed = groupInputSchema.safeParse(groupInputFromForm(formData))
   if (!parsed.success) {
@@ -104,7 +105,7 @@ export async function updateGroup(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -145,7 +146,7 @@ export async function deleteGroup(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -168,7 +169,7 @@ export async function createItem(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const parsed = itemInputSchema.safeParse(itemInputFromForm(formData))
   if (!parsed.success) {
@@ -198,7 +199,7 @@ export async function updateItem(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -235,7 +236,7 @@ export async function setItemActive(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -276,7 +277,7 @@ export async function deleteItem(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -310,7 +311,7 @@ export async function moveItem(
   _previous: ActionState,
   formData: FormData,
 ): Promise<MoveState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {
@@ -351,7 +352,7 @@ export async function moveItem(
  * offer is made.
  */
 async function codeInGroup(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>,
+  supabase: SupabaseClient,
   id: string,
   moved: { code: string | null; price_book_id: string },
   groupId: string,
@@ -390,7 +391,7 @@ export async function renumberItem(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readId(formData, 'id')
   if (id === null) {

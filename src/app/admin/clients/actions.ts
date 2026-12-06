@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
 import type { ActionState } from '@/app/admin/action-state'
 import { readUuid } from '@/app/admin/form-values'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import {
   clientInputFromForm,
   clientInputSchema,
@@ -55,7 +55,7 @@ export async function createClient(
   _previous: ClientFormState,
   formData: FormData,
 ): Promise<ClientFormState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const parsed = clientInputSchema.safeParse(clientInputFromForm(formData))
   if (!parsed.success) {
@@ -64,7 +64,7 @@ export async function createClient(
 
   const { data, error } = await supabase
     .from('clients')
-    .insert(clientInputToRow(parsed.data))
+    .insert({ ...clientInputToRow(parsed.data), company_id: companyId })
     .select('id, full_name')
     .single()
 
@@ -80,7 +80,7 @@ export async function updateClient(
   _previous: ClientFormState,
   formData: FormData,
 ): Promise<ClientFormState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -124,7 +124,7 @@ export async function deleteClient(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {

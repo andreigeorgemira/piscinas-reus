@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { PageHeader } from '@/app/admin/page-header'
 import { DataTable, TableEmpty, type TableColumn } from '@/components/ui/table'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { listPriceBooks } from '@/lib/price-book/queries'
 import { NewPriceBookForm } from './new-price-book-form'
 import { PriceBookRow } from './price-book-row'
@@ -27,8 +27,8 @@ const COLUMNS: TableColumn[] = [
 
 export default async function PriceBooksPage({ searchParams }: PageProps<'/admin/price-books'>) {
   const view = readListView((await searchParams).vista)
-  const supabase = await requireAdmin()
-  const books = await listPriceBooks(supabase)
+  const { supabase, companyId } = await requireStaff()
+  const books = await listPriceBooks(supabase, companyId)
 
   const totalItems = books.reduce((sum, book) => sum + book.itemCount, 0)
 

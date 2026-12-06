@@ -7,7 +7,7 @@ import { getCompanySettings } from '@/lib/settings/queries'
 import { NewQuoteButton } from '@/app/admin/quotes/new-quote-dialog'
 import { QuoteRow } from '@/app/admin/quotes/quote-row'
 import { DataTable, TableEmpty, type TableColumn } from '@/components/ui/table'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { getClient } from '@/lib/clients/queries'
 import { listQuotes } from '@/lib/quotes/queries'
 import { EditClientButton } from '../client-dialog'
@@ -56,16 +56,16 @@ function Row({ label, wide, children }: { label: string; wide?: boolean; childre
 export default async function ClientPage({ params }: PageProps<'/admin/clients/[id]'>) {
   const { id } = await params
 
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
-  const client = await getClient(supabase, id)
+  const client = await getClient(supabase, companyId, id)
   if (!client) {
     notFound()
   }
 
   const [listing, settings] = await Promise.all([
-    listQuotes(supabase, { clientId: id, pageSize: SHOWN_QUOTES }),
-    getCompanySettings(supabase),
+    listQuotes(supabase, companyId, { clientId: id, pageSize: SHOWN_QUOTES }),
+    getCompanySettings(supabase, companyId),
   ])
 
   const created = new Date(client.createdAt).toLocaleDateString('es-ES')

@@ -21,11 +21,14 @@ export function Sidebar({
   defaultCollapsed,
   user,
   tradeName,
+  canManage,
 }: {
   defaultCollapsed: boolean
   user: AdminUser
   /** The company's name from Ajustes: the sidebar is its panel, not the app's. */
   tradeName: string
+  /** Whether this person may open Ajustes (admins and owners). */
+  canManage: boolean
 }) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
 
@@ -83,7 +86,7 @@ export function Sidebar({
         )}
       </div>
 
-      <AdminNav collapsed={collapsed} />
+      <AdminNav collapsed={collapsed} canManage={canManage} />
 
       <div className="mt-auto px-3 pb-3">
         <UserMenu user={user} collapsed={collapsed} />

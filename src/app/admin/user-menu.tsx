@@ -13,9 +13,11 @@ export type AdminUser = {
   role: string
 }
 
+/** The person's role in the company they are working in. */
 const ROLE_LABELS: Record<string, string> = {
+  owner: 'Propietario',
   admin: 'Administrador',
-  client: 'Cliente',
+  staff: 'Equipo',
 }
 
 /** Two letters for the avatar: initials when there is a name, else the address. */

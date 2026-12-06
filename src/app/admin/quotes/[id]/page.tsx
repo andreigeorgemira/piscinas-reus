@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { HEADER_BUTTON_CLASS, HEADER_PRIMARY_BUTTON_CLASS } from '@/app/admin/price-book/ui'
 import { StatusBadge } from '@/app/admin/quotes/status-badge'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { listClientOptions } from '@/lib/clients/queries'
 import { getBookCatalogue, listPriceBooks } from '@/lib/price-book/queries'
 import { buildBoard } from '@/lib/quotes/board'
@@ -55,7 +55,7 @@ function firstValue(value: string | string[] | undefined): string {
  * book cannot explain, and the catalogue's order as the document's order).
  *
  * Nothing here decides who may read or write any of it: RLS does
- * (0003_rls_policies.sql), requireAdmin only turns a caller RLS would empty into
+ * (0003_rls_policies.sql), requireStaff only turns a caller RLS would empty into
  * a redirect, and the freeze on a sent quote is a trigger
  * (0009_quote_immutability.sql). `editable` below only stops the screen from
  * offering controls whose save the database would refuse.
@@ -67,16 +67,16 @@ export default async function QuoteEditorPage({
   const { id } = await params
   const search = await searchParams
 
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
-  const quote = await getQuote(supabase, id)
+  const quote = await getQuote(supabase, companyId, id)
   if (!quote) {
     notFound()
   }
 
   const editable = isEditable(quote.status)
 
-  const [books, clients] = await Promise.all([listPriceBooks(supabase), listClientOptions(supabase)])
+  const [books, clients] = await Promise.all([listPriceBooks(supabase, companyId), listClientOptions(supabase, companyId)])
 
   const requestedBook = firstValue(search.book)
   const book = books.find((candidate) => candidate.id === requestedBook) ?? books[0] ?? null

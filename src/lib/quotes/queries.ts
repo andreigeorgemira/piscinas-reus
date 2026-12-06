@@ -288,6 +288,7 @@ type QuoteListRowResponse = {
  */
 export async function listQuotes(
   supabase: SupabaseClient,
+  companyId: string,
   filter: QuoteFilter = {},
 ): Promise<QuoteListing> {
   const pageSize = Math.max(1, Math.trunc(filter.pageSize ?? DEFAULT_PAGE_SIZE))
@@ -300,6 +301,9 @@ export async function listQuotes(
       'id, reference, title, status, client_id, created_at, sent_at, valid_until, access_token, clients(full_name, email), projects(reference), quote_items(count)',
       { count: 'exact' },
     )
+    // RLS lets a person read every company they work in; the list is the
+    // one they are working in now.
+    .eq('company_id', companyId)
 
   if (filter.status) {
     query = query.eq('status', filter.status)
@@ -321,6 +325,7 @@ export async function listQuotes(
     const { data: matches, error } = await supabase
       .from('clients')
       .select('id')
+      .eq('company_id', companyId)
       .or(`full_name.ilike."*${term}*",email.ilike."*${term}*"`)
       .limit(CLIENT_MATCH_LIMIT)
 
@@ -438,8 +443,11 @@ type QuoteDetailResponse = {
 }
 
 /**
- * One quote with everything its editor renders, or null when it does not exist
- * (or RLS hides it).
+ * One quote of the company being worked in, with everything its editor
+ * renders, or null when it does not exist, RLS hides it, or it belongs to
+ * another company the person also works in -- the screen around it (clients,
+ * price books, VAT default) is that company's, and mixing the two would offer
+ * choices the database then refuses.
  *
  * Lines are ordered by `position`, then by creation: position is what dragging
  * a row writes, and two lines added in the same second before anything was
@@ -447,6 +455,7 @@ type QuoteDetailResponse = {
  */
 export async function getQuote(
   supabase: SupabaseClient,
+  companyId: string,
   id: string,
 ): Promise<QuoteDetail | null> {
   const [quoteResult, totals] = await Promise.all([
@@ -461,6 +470,7 @@ export async function getQuote(
          quote_groups(name, position, display)`,
       )
       .eq('id', id)
+      .eq('company_id', companyId)
       .order('position', { referencedTable: 'quote_items' })
       .order('created_at', { referencedTable: 'quote_items' })
       .maybeSingle(),

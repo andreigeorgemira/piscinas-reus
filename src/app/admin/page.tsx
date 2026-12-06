@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { NewQuoteButton } from '@/app/admin/quotes/new-quote-dialog'
 import { StatusBadge } from '@/app/admin/quotes/status-badge'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { listClientOptions } from '@/lib/clients/queries'
 import { roundMoney } from '@/lib/money'
 import { plural } from '@/lib/plural'
@@ -170,20 +170,21 @@ function EmptyLine({ children }: { children: ReactNode }) {
  * never reaches it, and a large one would want a report rather than a tile.
  */
 export default async function AdminHomePage() {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
   const now = new Date()
 
   const [drafts, sent, accepted, clients, clientOptions, settings, recent] = await Promise.all([
-    listQuotes(supabase, { status: 'draft', pageSize: SUMMED }),
-    listQuotes(supabase, { status: 'sent', pageSize: SUMMED }),
-    listQuotes(supabase, { status: 'accepted', pageSize: SUMMED }),
+    listQuotes(supabase, companyId, { status: 'draft', pageSize: SUMMED }),
+    listQuotes(supabase, companyId, { status: 'sent', pageSize: SUMMED }),
+    listQuotes(supabase, companyId, { status: 'accepted', pageSize: SUMMED }),
     supabase
       .from('clients')
       .select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId)
       .then(({ count }) => count ?? 0),
-    listClientOptions(supabase),
-    getCompanySettings(supabase),
-    listQuotes(supabase, { pageSize: 6 }),
+    listClientOptions(supabase, companyId),
+    getCompanySettings(supabase, companyId),
+    listQuotes(supabase, companyId, { pageSize: 6 }),
   ])
 
   const waiting = [...sent.quotes].sort((a, b) => (a.sentAt ?? '').localeCompare(b.sentAt ?? '')).slice(0, 6)

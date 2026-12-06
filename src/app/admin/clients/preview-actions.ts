@@ -1,6 +1,6 @@
 'use server'
 
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { roundMoney } from '@/lib/money'
 import type { ClientPreview } from '@/lib/clients/preview'
 import { getClient } from '@/lib/clients/queries'
@@ -17,12 +17,12 @@ export async function loadClientPreview(
 ): Promise<{ preview: ClientPreview } | { error: string }> {
   if (typeof id !== 'string' || !UUID.test(id)) return { error: 'El cliente no es válido.' }
 
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
   try {
     const [client, recent, accepted] = await Promise.all([
-      getClient(supabase, id),
-      listQuotes(supabase, { clientId: id, pageSize: LISTED }),
-      listQuotes(supabase, { clientId: id, status: 'accepted', pageSize: 100 }),
+      getClient(supabase, companyId, id),
+      listQuotes(supabase, companyId, { clientId: id, pageSize: LISTED }),
+      listQuotes(supabase, companyId, { clientId: id, status: 'accepted', pageSize: 100 }),
     ])
     if (!client) return { error: 'Ese cliente ya no existe.' }
 

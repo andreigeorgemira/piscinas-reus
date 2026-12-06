@@ -4,7 +4,7 @@ import { PageHeader } from '@/app/admin/page-header'
 import { ACTION_BAR_FORM_ID, ActionBar, FilterChip } from '@/components/ui/action-bar'
 import { PAGE_SIZES, Paginator } from '@/components/ui/paginator'
 import { DataTable, TableEmpty, type TableColumn } from '@/components/ui/table'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { listClientOptions } from '@/lib/clients/queries'
 import { getCompanySettings } from '@/lib/settings/queries'
 import { listQuoteCardSummaries, listQuotes } from '@/lib/quotes/queries'
@@ -77,19 +77,19 @@ export default async function QuotesPage({ searchParams }: PageProps<'/admin/quo
     return queryString ? `${base}?${queryString}` : base
   }
 
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const [listing, clients, settings, counts] = await Promise.all([
-    listQuotes(supabase, {
+    listQuotes(supabase, companyId, {
       search: query.q,
       status: query.status === '' ? null : (query.status as QuoteStatus),
       clientId: query.client === '' ? null : query.client,
       page: query.page,
       pageSize: query.size,
     }),
-    listClientOptions(supabase),
-    getCompanySettings(supabase),
-    countQuotesByStatus(supabase),
+    listClientOptions(supabase, companyId),
+    getCompanySettings(supabase, companyId),
+    countQuotesByStatus(supabase, companyId),
   ])
 
   // The little document on each card: read only when cards are shown.
