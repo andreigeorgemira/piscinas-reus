@@ -1,36 +1,50 @@
 import type { Metadata } from 'next'
+import { getProductName } from '@/lib/env'
 import { safeNextPath } from '@/lib/safe-next-path'
 import { LoginForm } from './login-form'
+import { QuoteSheet } from './quote-sheet'
 
 export const metadata: Metadata = { title: 'Acceso' }
 
+/**
+ * The way in for every company that uses the product, so the screen carries
+ * the product's name, not a company's: before sign-in there is no company in
+ * context, and reading one with the service role would show a stranger some
+ * other business's name.
+ */
 export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const { next } = await searchParams
+  const product = getProductName()
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-canvas p-6">
-      <div className="flex w-full max-w-sm flex-col gap-6 rounded-[7px] border border-line bg-surface p-6">
-        <div className="flex items-center gap-2.5">
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M2.5 14c1.1 0 1.1 1.1 2.2 1.1S5.8 14 6.9 14s1.1 1.1 2.2 1.1S10.2 14 11.3 14s1.1 1.1 2.2 1.1S14.6 14 15.7 14s1.1 1.1 1.8 1.1" />
-            <path d="M6 12.4V5.6a1.6 1.6 0 0 1 3.2 0" />
-            <path d="M13.4 12.4V4.8" />
-            <path d="M13.4 8.6H9.2" />
-          </svg>
-          <h1 className="text-xl font-semibold -tracking-[0.01em]">Acceso</h1>
+    <main className="grid min-h-screen bg-canvas lg:grid-cols-[1.05fr_1fr]">
+      {/* The product half: its name, one line on what it is for, and a
+          signed quote rising from the foot of it. Decorative only --
+          everything a screen reader needs is in the form beside it. */}
+      <section
+        aria-hidden="true"
+        className="relative hidden flex-col overflow-hidden bg-shell px-12 pt-10 lg:flex"
+      >
+        <span className="display text-xl text-ink">{product}</span>
+        <div className="flex max-w-xl flex-col gap-4 pt-16">
+          <p className="display text-4xl text-ink">Presupuestos que el cliente firma desde el móvil</p>
+          <p className="max-w-md text-lg text-muted">Tarifarios, presupuestos y la firma del cliente en un solo sitio</p>
         </div>
-        <LoginForm nextPath={safeNextPath(next)} />
-      </div>
+        <div className="mt-auto -mb-6 pt-12">
+          <QuoteSheet />
+        </div>
+      </section>
+
+      <section className="flex items-center justify-center p-6">
+        <div className="flex w-full max-w-sm flex-col gap-8">
+          <div className="flex flex-col gap-2">
+            <span className="display pb-6 text-xl text-ink lg:hidden">{product}</span>
+            <h1 className="display text-2xl text-ink">Acceso</h1>
+            <p className="text-base text-muted">Entra con tu correo y contraseña</p>
+          </div>
+          <LoginForm nextPath={safeNextPath(next)} />
+        </div>
+      </section>
     </main>
   )
 }

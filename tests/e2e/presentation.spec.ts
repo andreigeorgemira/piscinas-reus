@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { adminDb, makeAdmin, uniqueEmail } from '../integration/helpers/db'
+import { adminDb, defaultCompanyId, makeAdmin, uniqueEmail } from '../integration/helpers/db'
 
 /**
  * The company settings, VAT on a quote, and the "Presentación" view: groups
@@ -24,14 +24,14 @@ test.beforeAll(async () => {
 
   const { data: client, error: clientError } = await admin
     .from('clients')
-    .insert({ email: uniqueEmail('presentation-client-e2e'), full_name: `Familia Presentación ${runId}` })
+    .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('presentation-client-e2e'), full_name: `Familia Presentación ${runId}` })
     .select('id')
     .single()
   if (clientError) throw clientError
 
   const { data: quote, error } = await admin
     .from('quotes')
-    .insert({ client_id: client.id, title, reference, access_token: `token-presentacion-${runId}`, vat_rate: 21 })
+    .insert({ company_id: await defaultCompanyId(), client_id: client.id, title, reference, access_token: `token-presentacion-${runId}`, vat_rate: 21 })
     .select('id')
     .single()
   if (error) throw error
@@ -136,4 +136,20 @@ test('arranges the groups and hides prices all the way to the client’s page', 
   await expect(client.getByText(/Al firmar aceptas los 3\.509,00\s€ \(IVA incluido\)/)).toBeVisible()
 
   await visitor.close()
+})
+
+test('opens a quote from its card, through a preview of what it holds', async ({ page }) => {
+  await loginAsStaff(page)
+  // Cards are the list's default view.
+  await page.goto(`/admin/quotes?q=${encodeURIComponent(reference)}`)
+
+  await page.getByRole('button', { name: `Vista previa de ${reference}, ${title}` }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { name: title })).toBeVisible()
+  // The groups and the totals, read when the preview opens.
+  await expect(dialog).toContainText('Obra civil')
+  await expect(dialog).toContainText('3.509,00')
+
+  await dialog.getByRole('link', { name: /^(Editar|Abrir) presupuesto$/ }).click()
+  await expect(page).toHaveURL(new RegExp(`/admin/quotes/${quoteId}`))
 })

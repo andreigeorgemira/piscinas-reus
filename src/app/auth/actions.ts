@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { isAdminPath, isLoginPath } from '@/lib/routes'
 import { safeNextPath } from '@/lib/safe-next-path'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
+import { listMemberships } from '@/lib/auth/memberships'
 
 export type SignInState = { error: string | null }
 
@@ -36,14 +37,9 @@ export async function signIn(
     return { error: 'Correo o contraseña incorrectos.' }
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', data.user.id)
-    .single()
-
-  const isAdmin = profile?.role === 'admin'
-  const landing = isAdmin ? '/admin' : '/portal'
+  // Working in a company makes someone staff; everyone else is a client.
+  const isStaff = (await listMemberships(supabase, data.user.id)).length > 0
+  const landing = isStaff ? '/admin' : '/portal'
 
   // Two destinations are same-site and still wrong, so safeNextPath - which
   // only answers "is this the same site" - lets both through and they are
@@ -61,7 +57,7 @@ export async function signIn(
   const usable =
     requested !== null &&
     !isLoginPath(requested) &&
-    (isAdmin || !isAdminPath(requested))
+    (isStaff || !isAdminPath(requested))
 
   revalidatePath('/', 'layout')
   redirect(usable ? requested : landing)

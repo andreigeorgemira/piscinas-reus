@@ -14,18 +14,22 @@ export type MenuQuote = SendableQuote & {
   projectReference: string | null
 }
 
-const ITEM_CLASS =
-  'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent'
+const ITEM_BASE =
+  'flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent'
+const ITEM_CLASS = `${ITEM_BASE} text-ink hover:bg-surface-hover`
+const DANGER_ITEM_CLASS = `${ITEM_BASE} text-danger hover:bg-danger-soft`
 
+/** A menu row's icon: the row's own text colour, quieter. */
 const ICON_PROPS = {
-  width: 14,
-  height: 14,
+  width: 16,
+  height: 16,
   viewBox: '0 0 16 16',
   fill: 'none',
   stroke: 'currentColor',
   strokeWidth: 1.5,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
+  className: 'shrink-0 text-muted',
   'aria-hidden': true,
 } as const
 
@@ -41,13 +45,22 @@ const ICON_PROPS = {
  * a destructive confirmation should not depend on which screen it was reached
  * from.
  */
+/** sm sits in a table row; md stands in a 36px toolbar beside the header buttons. */
+const TRIGGER_SIZES = {
+  sm: { box: 'size-7 rounded-md', icon: 14 },
+  md: { box: 'size-9 rounded-lg shadow-card', icon: 16 },
+} as const
+
 export function QuoteMenu({
   quote,
   align = 'end',
+  size = 'sm',
 }: {
   quote: MenuQuote
   align?: 'start' | 'end'
+  size?: keyof typeof TRIGGER_SIZES
 }) {
+  const trigger = TRIGGER_SIZES[size]
   const [open, setOpen] = useState(false)
   const [sending, setSending] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -95,9 +108,9 @@ export function QuoteMenu({
             type="button"
             disabled={pending}
             aria-label={`Acciones de ${quote.reference}`}
-            className="flex size-7 items-center justify-center rounded-md border border-line bg-surface text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-60"
+            className={`flex ${trigger.box} items-center justify-center border border-line bg-surface text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-60`}
           >
-            <svg {...ICON_PROPS} strokeWidth={2}>
+            <svg {...ICON_PROPS} width={trigger.icon} height={trigger.icon} className="shrink-0">
               <circle cx="3.4" cy="8" r="0.9" fill="currentColor" />
               <circle cx="8" cy="8" r="0.9" fill="currentColor" />
               <circle cx="12.6" cy="8" r="0.9" fill="currentColor" />
@@ -180,9 +193,9 @@ export function QuoteMenu({
               setOpen(false)
               setConfirmingDelete(true)
             }}
-            className={`${ITEM_CLASS} text-danger hover:bg-danger-soft`}
+            className={DANGER_ITEM_CLASS}
           >
-            <svg {...ICON_PROPS}>
+            <svg {...ICON_PROPS} className="shrink-0">
               <path d="M2.8 4.2h10.4" />
               <path d="M6.2 4.2V2.8h3.6v1.4" />
               <path d="M4.2 4.2h7.6l-.6 8.2a.8.8 0 0 1-.8.8H5.6a.8.8 0 0 1-.8-.8Z" />
@@ -232,14 +245,15 @@ export function SendQuoteButton({
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>
         <svg
-          width="14"
-          height="14"
+          width="16"
+          height="16"
           viewBox="0 0 16 16"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.6"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
+          className="shrink-0"
           aria-hidden="true"
         >
           <path d="M13.6 2.6 7.4 8.8" />

@@ -17,6 +17,10 @@ import {
 } from '@/lib/quotes/presentation'
 import { moveGroup, moveLineToGroup, renameGroup, setGroupDisplay } from './presentation-actions'
 
+/** The small square buttons on a group's header: move it, rename it. */
+const GROUP_ICON_BUTTON_CLASS =
+  'flex size-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-30'
+
 /** A line as this screen shows it: staff always see every figure. */
 export type PresentationLine = {
   id: string
@@ -59,7 +63,7 @@ export function PresentationBoard({
 
   if (sections.length === 0) {
     return (
-      <p className="rounded-lg border border-line bg-surface px-5 py-12 text-center text-sm text-muted">
+      <p className="py-16 text-center text-sm text-muted">
         El presupuesto todavía no tiene líneas. Añádelas desde «Todo el tarifario».
       </p>
     )
@@ -67,7 +71,7 @@ export function PresentationBoard({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-xs leading-5 text-muted">
+      <p className="mb-1 max-w-3xl text-sm text-muted">
         Así lo verá el cliente: en este orden y con estos nombres. En cada grupo eliges si ve el
         detalle, solo los conceptos o solo el total. Los extras opcionales se muestran siempre con su
         precio: el cliente los elige.
@@ -118,20 +122,22 @@ function SectionCard({
   const headingId = useId()
 
   return (
-    <section aria-labelledby={headingId} className="overflow-hidden rounded-lg border border-line bg-surface">
-      <header className="flex flex-wrap items-center gap-2 border-b border-line-soft px-3 py-2">
+    <section aria-labelledby={headingId} className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+      <header className="flex min-h-11 flex-wrap items-center gap-2 border-b border-line-soft px-4 py-2">
         {editable && section.groupName !== null ? (
           <MoveButtons quoteId={quoteId} groupName={section.groupName} first={first} last={last} />
         ) : null}
 
         <GroupName quoteId={quoteId} section={section} label={label} headingId={headingId} editable={editable} />
 
-        <span className="num ml-auto text-sm font-medium">{formatEuros(section.subtotal)}</span>
+        {/* The printed quote's leader, from the group's name to what it comes to. */}
+        <span aria-hidden="true" className="leader" />
+        <span className="num shrink-0 text-sm font-medium text-ink">{formatEuros(section.subtotal)}</span>
       </header>
 
-      <div className="flex flex-wrap items-center gap-3 border-b border-line-soft bg-surface-sunk px-3 py-2">
+      <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-4 py-2">
         {section.groupName === null ? (
-          <span className="text-2xs text-muted">
+          <span className="text-xs text-muted">
             Las líneas sin grupo se muestran en detalle. Ponle nombre al grupo para elegir cómo se ve.
           </span>
         ) : (
@@ -142,7 +148,7 @@ function SectionCard({
               display={section.display}
               editable={editable}
             />
-            <span className="text-2xs text-muted">{GROUP_DISPLAY_HINTS[section.display]}</span>
+            <span className="text-xs text-muted">{GROUP_DISPLAY_HINTS[section.display]}</span>
           </>
         )}
       </div>
@@ -151,9 +157,9 @@ function SectionCard({
         {section.lines.map((line) => (
           <li
             key={line.id}
-            className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-soft px-3 py-2 text-sm last:border-0"
+            className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-soft px-4 py-2 text-sm last:border-0"
           >
-            <span className={`min-w-[12rem] flex-1 ${section.display === 'total_only' ? 'text-muted' : ''}`}>
+            <span className={`min-w-48 flex-1 ${section.display === 'total_only' ? 'text-muted' : 'text-ink'}`}>
               {line.name}
             </span>
             <span className={`num w-24 text-right text-xs ${section.display === 'total_only' ? 'text-faint' : 'text-muted'}`}>
@@ -167,7 +173,7 @@ function SectionCard({
               {line.discountPct ? ` −${formatPercent(line.discountPct)}` : ''}
             </span>
             <span
-              className={`num w-24 text-right ${hidden ? 'text-faint line-through decoration-faint/60' : 'font-medium'}`}
+              className={`num w-24 text-right ${hidden ? 'text-faint line-through decoration-faint/60' : 'font-medium text-ink'}`}
               title={hidden ? 'El cliente no ve este importe' : undefined}
             >
               {formatEuros(line.lineTotal)}
@@ -196,7 +202,9 @@ function MoveButtons({
   const [, formAction, pending] = useToastedAction(moveGroup)
 
   return (
-    <form action={formAction} className="flex">
+    // Pulled into the padding so the arrows' glyphs, not their hit areas, line
+    // up with the lines below.
+    <form action={formAction} className="-ml-2 flex">
       <input type="hidden" name="quote_id" value={quoteId} />
       <input type="hidden" name="group_name" value={groupName} />
       <button
@@ -205,9 +213,9 @@ function MoveButtons({
         value="up"
         disabled={first || pending}
         aria-label={`Subir ${groupName}`}
-        className="flex size-7 items-center justify-center rounded-md text-muted hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-30"
+        className={GROUP_ICON_BUTTON_CLASS}
       >
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M3.6 10.2 8 5.8l4.4 4.4" />
         </svg>
       </button>
@@ -217,9 +225,9 @@ function MoveButtons({
         value="down"
         disabled={last || pending}
         aria-label={`Bajar ${groupName}`}
-        className="flex size-7 items-center justify-center rounded-md text-muted hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-30"
+        className={GROUP_ICON_BUTTON_CLASS}
       >
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M3.6 5.8 8 10.2l4.4-4.4" />
         </svg>
       </button>
@@ -283,19 +291,23 @@ function GroupName({
   }
 
   return (
-    <div className="flex items-center gap-1.5">
-      <h2 id={headingId} className={`text-sm font-semibold ${section.groupName === null ? 'text-muted italic' : ''}`}>
-        {label}
+    <div className="flex min-w-0 items-center gap-2">
+      <h2
+        id={headingId}
+        className={`min-w-0 text-base font-medium ${section.groupName === null ? 'text-muted' : 'text-ink'}`}
+      >
+        {/* Cut on the span: globals.css balances every <h2> over `truncate`. */}
+        <span className="block truncate">{label}</span>
       </h2>
-      <span className="num text-2xs text-faint">{plural(section.lines.length, 'línea', 'líneas')}</span>
+      <span className="num shrink-0 text-xs text-muted">{plural(section.lines.length, 'línea', 'líneas')}</span>
       {editable ? (
         <button
           type="button"
           onClick={() => setRenaming(true)}
           aria-label={section.groupName === null ? 'Poner nombre a las líneas sin grupo' : `Renombrar ${label}`}
-          className="flex size-7 items-center justify-center rounded-md text-muted hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          className={GROUP_ICON_BUTTON_CLASS}
         >
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M10.6 2.8 13.2 5.4 5.8 12.8H3.2v-2.6Z" />
           </svg>
         </button>
@@ -318,7 +330,7 @@ function DisplaySwitch({
   const [, formAction, pending] = useToastedAction(setGroupDisplay)
 
   return (
-    <form action={formAction} role="radiogroup" aria-label={`Qué ve el cliente de ${groupName}`} className="flex overflow-hidden rounded-md border border-line">
+    <form action={formAction} role="radiogroup" aria-label={`Qué ve el cliente de ${groupName}`} className="flex rounded-lg bg-surface-sunk p-0.5">
       <input type="hidden" name="quote_id" value={quoteId} />
       <input type="hidden" name="group_name" value={groupName} />
       {GROUP_DISPLAYS.map((mode) => {
@@ -332,8 +344,8 @@ function DisplaySwitch({
             role="radio"
             aria-checked={current}
             disabled={!editable || pending || current}
-            className={`h-7 px-2.5 text-2xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent ${
-              current ? 'bg-ink font-medium text-canvas' : 'bg-surface text-muted hover:bg-surface-hover disabled:hover:bg-surface'
+            className={`h-7 rounded-md px-2.5 text-xs font-medium transition-[background-color,color,box-shadow] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+              current ? 'bg-surface text-ink shadow-card ring-1 ring-line' : 'text-muted hover:text-ink disabled:hover:text-muted'
             }`}
           >
             {GROUP_DISPLAY_LABELS[mode]}
@@ -408,7 +420,7 @@ function MoveLine({
               }
               form.current?.requestSubmit()
             }}
-            className="h-7 w-36 rounded-md border border-line bg-surface px-1.5 text-2xs text-muted focus-visible:outline-2 focus-visible:outline-accent"
+            className="h-7 w-36 rounded-md border border-line bg-surface px-2 text-xs text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
           >
             <option value="" disabled>
               Mover a…

@@ -1,11 +1,12 @@
 'use server'
 
+import { GONE_MESSAGE } from '@/app/admin/action-state'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { PostgrestError } from '@supabase/supabase-js'
 import type { ActionState } from '@/app/admin/action-state'
 import { readUuid } from '@/app/admin/form-values'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { buildQuoteEmail } from '@/lib/email/quote-email'
 import { sendEmail } from '@/lib/email/send'
 import { publicQuoteUrl } from '@/lib/quotes/public'
@@ -71,7 +72,7 @@ export async function createQuote(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const parsed = quoteInputSchema.safeParse(quoteInputFromForm(formData))
   if (!parsed.success) {
@@ -87,12 +88,15 @@ export async function createQuote(
   // the company's default, the same rate the dialog would have offered.
   const row = quoteInputToRow(parsed.data)
   if (!formData.has('vat_rate')) {
-    row.vat_rate = (await getCompanySettings(supabase)).defaultVatRate
+    row.vat_rate = (await getCompanySettings(supabase, companyId)).defaultVatRate
   }
 
+  // The quote belongs to the company being worked in. A client of another
+  // company is refused by the composite foreign key (0020) and reads as
+  // "El cliente ya no existe", which, from here, is what it is.
   const { data, error } = await supabase
     .from('quotes')
-    .insert(row)
+    .insert({ ...row, company_id: companyId })
     .select('id')
     .single()
 
@@ -128,7 +132,7 @@ export async function updateQuote(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -147,6 +151,7 @@ export async function updateQuote(
     .from('quotes')
     .select('status')
     .eq('id', id)
+    .eq('company_id', companyId)
     .maybeSingle()
 
   if (readError) {
@@ -165,11 +170,17 @@ export async function updateQuote(
     }
   }
 
-  const { error } = await supabase.from('quotes').update(quoteInputToRow(parsed.data)).eq('id', id)
+  const { data: changed, error } = await supabase
+    .from('quotes')
+    .update(quoteInputToRow(parsed.data))
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error, 'No se pudo guardar el presupuesto.') }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidatePath('/admin/quotes')
   revalidatePath(`/admin/quotes/${id}`)
@@ -187,7 +198,7 @@ export async function moveQuoteStatus(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -255,7 +266,7 @@ export async function sendQuoteToClient(
   _previous: SendQuoteState,
   formData: FormData,
 ): Promise<SendQuoteState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -265,9 +276,10 @@ export async function sendQuoteToClient(
   const { data, error: readError } = await supabase
     .from('quotes')
     .select(
-      'reference, title, status, valid_until, access_token, client_id, clients(full_name, email)',
+      'company_id, reference, title, status, valid_until, access_token, client_id, clients(full_name, email)',
     )
     .eq('id', id)
+    .eq('company_id', companyId)
     .maybeSingle()
 
   if (readError) {
@@ -278,6 +290,7 @@ export async function sendQuoteToClient(
   }
 
   const quote = data as unknown as {
+    company_id: string
     reference: string
     title: string
     status: QuoteStatus
@@ -299,7 +312,8 @@ export async function sendQuoteToClient(
       .select('grand_total, vat_rate, total_with_vat')
       .eq('quote_id', id)
       .maybeSingle(),
-    getCompanySettings(supabase),
+    // The email is signed by the company the quote belongs to.
+    getCompanySettings(supabase, quote.company_id),
   ])
   // An email with a total of zero is worse than no email: say so instead.
   if (totalsError || !totals) {
@@ -382,7 +396,7 @@ export async function duplicateQuote(
   _previous: DuplicateQuoteState,
   formData: FormData,
 ): Promise<DuplicateQuoteState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
@@ -392,9 +406,10 @@ export async function duplicateQuote(
   const { data: original, error: readError } = await supabase
     .from('quotes')
     .select(
-      'client_id, title, start_date_planned, valid_until, client_notes, internal_notes, vat_rate, quote_items(price_book_item_id, group_name, name, description, unit, quantity, unit_cost, unit_price, discount_pct, is_recommended, position), quote_groups(name, position, display)',
+      'company_id, client_id, title, start_date_planned, valid_until, client_notes, internal_notes, vat_rate, quote_items(price_book_item_id, group_name, name, description, unit, quantity, unit_cost, unit_price, discount_pct, is_recommended, position), quote_groups(name, position, display)',
     )
     .eq('id', id)
+    .eq('company_id', companyId)
     .maybeSingle()
 
   if (readError) {
@@ -405,6 +420,7 @@ export async function duplicateQuote(
   }
 
   const source = original as unknown as {
+    company_id: string
     client_id: string | null
     title: string
     start_date_planned: string | null
@@ -419,6 +435,8 @@ export async function duplicateQuote(
   const { data: copy, error } = await supabase
     .from('quotes')
     .insert({
+      // The copy stays in the company of the original, with the same client.
+      company_id: source.company_id,
       client_id: source.client_id,
       // Named so the two are never confused in a list sorted by date. 200 is the
       // column's limit, so a long title loses its tail rather than the suffix.
@@ -490,17 +508,23 @@ export async function deleteQuote(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   if (id === null) {
     return { error: INVALID_ID }
   }
 
-  const { error } = await supabase.from('quotes').delete().eq('id', id)
+  const { data: changed, error } = await supabase
+    .from('quotes')
+    .delete()
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .select('id')
   if (error) {
     return { error: describeWriteError(error, 'No se pudo borrar el presupuesto.') }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidatePath('/admin/quotes')
   redirect('/admin/quotes')

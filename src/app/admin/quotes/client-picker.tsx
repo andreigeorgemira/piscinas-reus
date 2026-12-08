@@ -28,7 +28,7 @@ export function ClientPicker({
   defaultClient = null,
   error,
   label = 'Cliente',
-  hint = 'Opcional: puedes asignarlo más tarde.',
+  hint = 'Opcional: puedes asignarlo más tarde',
 }: {
   clients: ClientOption[]
   defaultClient?: PickedClient | null
@@ -99,18 +99,18 @@ export function ClientPicker({
           the box takes the first match.
         */}
         <div
-          className={`flex h-9 items-center gap-2 rounded-md border bg-surface px-2.5 focus-within:ring-2 focus-within:ring-accent/25 ${
+          className={`flex h-9 items-center gap-2 rounded-lg border bg-surface pr-1.5 pl-3 transition-colors focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent ${
             error ? 'border-danger' : selected ? 'border-accent/50' : 'border-line'
           }`}
         >
           {selected ? (
             <svg
-              width="14"
-              height="14"
+              width="16"
+              height="16"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="shrink-0 text-accent"
@@ -152,15 +152,15 @@ export function ClientPicker({
               type="button"
               onClick={clear}
               aria-label="Quitar el cliente"
-              className="flex size-5 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+              className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
             >
               <svg
-                width="11"
-                height="11"
+                width="14"
+                height="14"
                 viewBox="0 0 16 16"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 aria-hidden="true"
               >
@@ -171,7 +171,7 @@ export function ClientPicker({
         </div>
 
         {open ? (
-          <div className="absolute top-full left-0 z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-pop">
+          <div className="absolute top-full left-0 z-10 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-pop">
             {matches.length > 0 ? (
               <ul>
                 {matches.map((client) => (
@@ -179,21 +179,21 @@ export function ClientPicker({
                     <button
                       type="button"
                       onClick={() => choose({ id: client.id, fullName: client.fullName })}
-                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                      className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm">{client.fullName}</span>
-                        <span className="block truncate text-2xs text-faint">{client.email}</span>
+                        <span className="block truncate text-sm text-ink">{client.fullName}</span>
+                        <span className="block truncate text-xs text-muted">{client.email}</span>
                       </span>
                       {client.city ? (
-                        <span className="shrink-0 text-2xs text-muted">{client.city}</span>
+                        <span className="shrink-0 text-xs text-muted">{client.city}</span>
                       ) : null}
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="px-2 py-2 text-xs text-muted">Ningún cliente con ese nombre.</p>
+              <p className="px-2 py-2 text-sm text-muted">Ningún cliente con ese nombre</p>
             )}
 
             {/*
@@ -201,39 +201,42 @@ export function ClientPicker({
               the client is one dialog away and it comes back selected.
             */}
             {needle !== '' && !exact ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false)
-                  setCreating(true)
-                }}
-                className="mt-1 flex w-full items-center gap-2 rounded-md border-t border-line px-2 py-2 text-left text-xs font-medium text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-              >
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  aria-hidden="true"
+              <div className="mt-1 border-t border-line-soft pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    setCreating(true)
+                  }}
+                  className="flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm font-medium text-accent transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                 >
-                  <path d="M8 3.4v9.2M3.4 8h9.2" />
-                </svg>
-                Crear el cliente «{term.trim()}»
-              </button>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    className="shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 3.4v9.2M3.4 8h9.2" />
+                  </svg>
+                  <span className="truncate">Crear el cliente «{term.trim()}»</span>
+                </button>
+              </div>
             ) : null}
           </div>
         ) : null}
       </div>
 
       {error ? (
-        <p id={errorId} className="text-2xs text-danger">
+        <p id={errorId} className="text-xs text-danger">
           {error}
         </p>
       ) : (
-        <p className="text-2xs text-faint">{hint}</p>
+        <p className="text-xs text-muted">{hint}</p>
       )}
 
       {/* A dialog on top of the dialog that opened this. Radix stacks them and

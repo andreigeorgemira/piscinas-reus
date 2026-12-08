@@ -56,17 +56,17 @@ export function ClientRow({ client }: { client: Client }) {
             */}
             <Link
               href={`/admin/clients/${client.id}`}
-              className="w-fit font-medium outline-none group-hover/row:text-accent after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+              className="w-fit max-w-full truncate font-medium outline-none group-hover/row:text-accent after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
             >
               {client.fullName}
             </Link>
-            <span className="truncate text-xs text-faint" title={client.email}>
+            <span className="truncate text-xs text-muted" title={client.email}>
               {client.email}
             </span>
           </div>
         </td>
-        <td className={`${CELL_CLASS} num text-muted`}>{client.phone ?? '—'}</td>
-        <td className={`${CELL_CLASS} text-muted`}>
+        <td className={`${CELL_CLASS} num truncate text-muted`}>{client.phone ?? '—'}</td>
+        <td className={`${CELL_CLASS} truncate text-muted`}>
           {client.city ?? '—'}
           {client.postalCode ? <span className="num text-faint"> · {client.postalCode}</span> : null}
         </td>

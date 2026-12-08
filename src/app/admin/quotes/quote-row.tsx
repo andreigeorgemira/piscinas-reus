@@ -41,7 +41,7 @@ export function QuoteRow({ quote }: { quote: QuoteListRow }) {
         <div className="flex min-w-0 flex-col">
           <Link
             href={`/admin/quotes/${quote.id}`}
-            className="num w-fit font-medium outline-none group-hover/row:text-accent after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+            className="num w-fit max-w-full truncate font-medium outline-none group-hover/row:text-accent after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
           >
             {quote.reference}
           </Link>
@@ -58,13 +58,13 @@ export function QuoteRow({ quote }: { quote: QuoteListRow }) {
         ) : (
           /* A quote written before anybody took a name down. Said out loud, so
              the empty cell is not read as a name the screen lost. */
-          <span className="text-xs text-faint italic">Sin cliente</span>
+          <span className="text-faint">Sin cliente</span>
         )}
       </td>
       <td className={CELL_CLASS}>
         <QuoteStatusControl quote={summary} />
         {quote.projectReference ? (
-          <span className="num block pt-0.5 text-2xs text-faint">{quote.projectReference}</span>
+          <span className="num block truncate text-xs text-muted">{quote.projectReference}</span>
         ) : null}
       </td>
       <td className={`${CELL_CLASS} num text-right ${quote.lineCount === 0 ? 'text-faint' : 'text-muted'}`}>
@@ -75,7 +75,7 @@ export function QuoteRow({ quote }: { quote: QuoteListRow }) {
       <td className={`${CELL_CLASS} num text-right font-medium`}>
         {formatEuros(quote.totals.grandTotal)}
       </td>
-      <td className={`${CELL_CLASS} num text-right text-faint`}>
+      <td className={`${CELL_CLASS} num text-right text-muted`}>
         {formatEuros(quote.totals.margin)}
       </td>
       <td className={CELL_CLASS}>

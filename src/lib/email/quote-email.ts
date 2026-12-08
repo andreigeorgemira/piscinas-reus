@@ -1,3 +1,4 @@
+import { escapeHtml } from '@/lib/email/escape-html'
 import { formatEuros } from '@/lib/price-book/decimal'
 import { formatSpanishDate } from '@/lib/quotes/public'
 import type { Letterhead } from '@/lib/settings/letterhead'
@@ -34,15 +35,6 @@ export type QuoteEmailInput = {
 }
 
 export type QuoteEmail = { subject: string; html: string; text: string }
-
-/** Escapes what goes into the HTML part. Names and messages are user input. */
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-}
 
 export function buildQuoteEmail(input: QuoteEmailInput): QuoteEmail {
   const validity = input.validUntil

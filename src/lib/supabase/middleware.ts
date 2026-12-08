@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPublicEnv } from '@/lib/env'
 import { isAdminPath, isProtectedPath } from '@/lib/routes'
+import { listMemberships } from '@/lib/auth/memberships'
 
 /**
  * Redirects while keeping whatever cookies the Supabase client has already
@@ -64,24 +65,15 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   }
 
   if (isAdminPath(path) && user) {
-    const { data: profile, error } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single()
+    // Staff means working in at least one company. A lookup that failed is
+    // logged inside listMemberships and read as "none", for the same reason
+    // as requireStaff() in src/lib/auth/require-staff.ts: a question left
+    // unanswered has not said this visitor is staff, so the only safe reading
+    // is that they are not. Which company, and with what role, is decided per
+    // request by requireStaff; this guard only keeps outsiders off the pages.
+    const memberships = await listMemberships(supabase, user.id)
 
-    if (error) {
-      // Logged, then deliberately fallen through to the redirect below, for
-      // the same reason as requireAdmin() in src/lib/auth/require-admin.ts:
-      // a lookup that failed has not said this visitor is staff, so the only
-      // safe reading is that they are not. The pair fails closed
-      // symmetrically, which is right, and used to fail silently, which was
-      // not - an admin bounced to /portal by a broken grant left no trace at
-      // all for the team to find.
-      console.error('profiles role lookup failed in middleware', error)
-    }
-
-    if (profile?.role !== 'admin') {
+    if (memberships.length === 0) {
       const url = request.nextUrl.clone()
       url.pathname = '/portal'
       url.search = ''

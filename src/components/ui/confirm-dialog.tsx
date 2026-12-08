@@ -51,61 +51,36 @@ export function ConfirmDialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] data-[state=open]:animate-[overlay-in_160ms_ease-out]" />
         <DialogPrimitive.Content
           role="alertdialog"
-          className="fixed top-1/2 left-1/2 z-50 w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-5 shadow-pop"
+          className="fixed top-1/2 left-1/2 z-50 w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-6 shadow-pop"
         >
-          <div className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
-                tone === 'danger' ? 'bg-danger-soft text-danger' : 'bg-accent-soft text-accent'
-              }`}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M8 5.6v3.2M8 11.4h.01" />
-                <path d="M6.9 2.4 1.7 11.4a1.2 1.2 0 0 0 1.1 1.8h10.4a1.2 1.2 0 0 0 1.1-1.8L9.1 2.4a1.2 1.2 0 0 0-2.2 0Z" />
-              </svg>
-            </span>
-            <div className="flex min-w-0 flex-col gap-2">
-              <DialogPrimitive.Title className="text-base font-semibold">
-                {title}
-              </DialogPrimitive.Title>
-              {description ? (
-                <DialogPrimitive.Description className="text-sm text-muted">
-                  {description}
-                </DialogPrimitive.Description>
-              ) : null}
-              {risks && risks.length > 0 ? (
-                <ul className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface-sunk p-3 text-sm text-ink-soft">
-                  {risks.map((risk, index) => (
-                    <li key={index} className="flex gap-2">
-                      <span aria-hidden="true" className="text-faint">
-                        •
-                      </span>
-                      <span>{risk}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+          {/* No icon tile: the words say what happens, and the button's colour says how much it matters. */}
+          <div className="flex min-w-0 flex-col gap-2">
+            <DialogPrimitive.Title className="display text-xl text-ink">{title}</DialogPrimitive.Title>
+            {description ? (
+              <DialogPrimitive.Description className="text-sm text-muted">{description}</DialogPrimitive.Description>
+            ) : null}
+            {risks && risks.length > 0 ? (
+              <ul className="mt-2 flex flex-col gap-2 rounded-lg border border-line bg-surface-sunk p-4 text-sm text-ink-soft">
+                {risks.map((risk, index) => (
+                  <li key={index} className="flex gap-2">
+                    <span aria-hidden="true" className="text-faint">
+                      •
+                    </span>
+                    <span>{risk}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
-          <div className="mt-5 flex justify-end gap-2">
+          <div className="mt-6 flex justify-end gap-2">
             <DialogPrimitive.Close asChild>
               <button
                 type="button"
-                className="flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink-soft hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="flex h-9 items-center rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {cancelLabel}
               </button>
@@ -114,10 +89,10 @@ export function ConfirmDialog({
               type="button"
               onClick={confirm}
               disabled={pending}
-              className={`flex h-8 items-center rounded-md border px-3 text-xs font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${
+              className={`flex h-9 items-center rounded-lg border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${
                 tone === 'danger'
-                  ? 'border-[#b91c1c] bg-[#b91c1c] hover:bg-[#991b1b] focus-visible:outline-danger'
-                  : 'border-ink bg-ink text-canvas hover:bg-ink-soft focus-visible:outline-accent'
+                  ? 'border-danger bg-danger text-surface hover:bg-danger/90 focus-visible:outline-danger'
+                  : 'border-primary bg-primary text-primary-ink hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-accent'
               }`}
             >
               {pending ? 'Un momento…' : confirmLabel}

@@ -82,13 +82,16 @@ function toClient(row: ClientRow): Client {
  */
 export async function listClients(
   supabase: SupabaseClient,
+  companyId: string,
   filter: { search?: string | null; page?: number; pageSize?: number } = {},
 ): Promise<ClientListing> {
   const pageSize = Math.max(1, Math.trunc(filter.pageSize ?? DEFAULT_PAGE_SIZE))
   const page = Math.max(1, Math.trunc(filter.page ?? 1))
   const from = (page - 1) * pageSize
 
-  let query = supabase.from('clients').select(SELECT, { count: 'exact' })
+  // RLS lets a person read every company they work in; the list is the one
+  // they are working in now.
+  let query = supabase.from('clients').select(SELECT, { count: 'exact' }).eq('company_id', companyId)
 
   const search = filter.search?.trim() ?? ''
   if (search !== '') {
@@ -118,9 +121,17 @@ export async function listClients(
   }
 }
 
-/** One client by id, or null when it does not exist (or RLS hides it). */
-export async function getClient(supabase: SupabaseClient, id: string): Promise<Client | null> {
-  const { data, error } = await supabase.from('clients').select(SELECT).eq('id', id).maybeSingle()
+/**
+ * One client of the company being worked in, or null when it does not exist,
+ * RLS hides it, or it belongs to another company.
+ */
+export async function getClient(supabase: SupabaseClient, companyId: string, id: string): Promise<Client | null> {
+  const { data, error } = await supabase
+    .from('clients')
+    .select(SELECT)
+    .eq('id', id)
+    .eq('company_id', companyId)
+    .maybeSingle()
 
   if (error) throw error
   if (!data) return null
@@ -143,11 +154,12 @@ export type ClientOption = { id: string; fullName: string; email: string; city: 
  */
 export async function listClientOptions(
   supabase: SupabaseClient,
+  companyId: string,
   options: { search?: string | null; limit?: number } = {},
 ): Promise<ClientOption[]> {
   const limit = Math.max(1, Math.trunc(options.limit ?? 100))
 
-  let query = supabase.from('clients').select('id, full_name, email, city')
+  let query = supabase.from('clients').select('id, full_name, email, city').eq('company_id', companyId)
 
   const search = options.search?.trim() ?? ''
   if (search !== '') {

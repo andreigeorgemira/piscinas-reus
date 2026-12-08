@@ -34,7 +34,7 @@ export function BookSelect({ books, value }: { books: BookOption[]; value: strin
           const next = books.find((book) => book.id === event.target.value)
           if (next) start(() => router.push(next.href))
         }}
-        className="h-9 cursor-pointer rounded-lg border border-line bg-surface px-2.5 text-xs text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+        className="h-9 cursor-pointer rounded-lg border border-line bg-surface px-2.5 text-sm text-ink shadow-card transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
       >
         {books.map((book) => (
           <option key={book.id} value={book.id}>

@@ -30,21 +30,21 @@ export function NewPriceBookForm() {
 
   if (!open) {
     return (
-      <div className="border-t border-line px-3 py-2">
+      <div className="border-t border-line px-1.5 py-1.5">
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 rounded-md px-1.5 py-1 text-xs text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+          className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
         >
           <svg
-            width="14"
-            height="14"
+            width="16"
+            height="16"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.8"
+            strokeWidth="1.5"
             strokeLinecap="round"
-            className="text-faint"
+            className="shrink-0"
             aria-hidden="true"
           >
             <path d="M8 3.4v9.2M3.4 8h9.2" />
@@ -56,7 +56,7 @@ export function NewPriceBookForm() {
   }
 
   return (
-    <div className="flex flex-col gap-1 border-t border-line px-3 py-2">
+    <div className="flex flex-col gap-1 border-t border-line px-3 py-1.5">
       <form
         action={formAction}
         onReset={(event) => event.preventDefault()}

@@ -1,8 +1,19 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { adminDb, anonDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import {
+  adminDb,
+  anonDb,
+  createUser,
+  defaultCompanyId,
+  makeAdmin,
+  resetDatabase,
+  uniqueEmail,
+} from './helpers/db'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 let staff: SupabaseClient
+// References are numbered per company (0020); every call names the one it
+// numbers for.
+let company: string
 
 beforeAll(async () => {
   await resetDatabase()
@@ -12,6 +23,7 @@ beforeAll(async () => {
   const boss = await createUser(uniqueEmail('staff'))
   await makeAdmin(boss.id)
   staff = boss.db
+  company = await defaultCompanyId()
 })
 
 afterAll(async () => {
@@ -21,28 +33,28 @@ afterAll(async () => {
 
 describe('next_reference', () => {
   it('formats the reference with prefix, year and four digits', async () => {
-    const { data } = await staff.rpc('next_reference', { p_prefix: 'Q' })
+    const { data } = await staff.rpc('next_reference', { p_company: company, p_prefix: 'Q' })
     const year = new Date().getFullYear()
     expect(data).toBe(`Q-${year}-0001`)
   })
 
   it('increments on each call', async () => {
-    const second = await staff.rpc('next_reference', { p_prefix: 'Q' })
-    const third = await staff.rpc('next_reference', { p_prefix: 'Q' })
+    const second = await staff.rpc('next_reference', { p_company: company, p_prefix: 'Q' })
+    const third = await staff.rpc('next_reference', { p_company: company, p_prefix: 'Q' })
     const year = new Date().getFullYear()
     expect(second.data).toBe(`Q-${year}-0002`)
     expect(third.data).toBe(`Q-${year}-0003`)
   })
 
   it('counts each prefix separately', async () => {
-    const { data } = await staff.rpc('next_reference', { p_prefix: 'P' })
+    const { data } = await staff.rpc('next_reference', { p_company: company, p_prefix: 'P' })
     const year = new Date().getFullYear()
     expect(data).toBe(`P-${year}-0001`)
   })
 
   it('never issues the same reference twice under concurrency', async () => {
     const results = await Promise.all(
-      Array.from({ length: 25 }, () => staff.rpc('next_reference', { p_prefix: 'C' })),
+      Array.from({ length: 25 }, () => staff.rpc('next_reference', { p_company: company, p_prefix: 'C' })),
     )
     const values = results.map((r) => r.data as string)
     expect(new Set(values).size).toBe(25)
@@ -73,7 +85,7 @@ describe('next_reference', () => {
       .eq('year', year)
       .maybeSingle()
 
-    const { data, error } = await anonDb().rpc('next_reference', { p_prefix: 'ANONGRANT' })
+    const { data, error } = await anonDb().rpc('next_reference', { p_company: company, p_prefix: 'ANONGRANT' })
 
     expect(data).toBeNull()
     expect(error?.code).toBe('42501')
@@ -105,7 +117,7 @@ describe('next_reference', () => {
       .eq('year', year)
       .maybeSingle()
 
-    const { data, error } = await customer.db.rpc('next_reference', { p_prefix: 'NOADMIN' })
+    const { data, error } = await customer.db.rpc('next_reference', { p_company: company, p_prefix: 'NOADMIN' })
 
     expect(data).toBeNull()
     // Assert on the specific failure so this test cannot be satisfied by a

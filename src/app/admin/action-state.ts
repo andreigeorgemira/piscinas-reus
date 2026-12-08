@@ -28,3 +28,10 @@ export type ActionState = {
 }
 
 export const idleState: ActionState = { error: null }
+
+/**
+ * A save or delete by id that touched no row. The row was deleted meanwhile,
+ * or belongs to another company than the one open in this tab: either way,
+ * saying "saved" would be a lie.
+ */
+export const GONE_MESSAGE = 'Ya no está: alguien lo ha borrado o pertenece a otra empresa. Recarga la página.'

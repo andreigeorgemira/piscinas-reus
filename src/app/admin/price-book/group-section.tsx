@@ -13,6 +13,7 @@ import { CELL_CLASS, ITEM_TABLE_COLUMN_COUNT, ItemFields, type GroupOption } fro
 import { ItemRow } from './item-row'
 import { DANGER_ICON_BUTTON_CLASS, ICON_BUTTON_CLASS, INLINE_FIELD_CLASS } from './ui'
 
+/** Icons inside the 28px icon buttons. */
 const ICON_PROPS = {
   width: 14,
   height: 14,
@@ -24,6 +25,9 @@ const ICON_PROPS = {
   strokeLinejoin: 'round',
   'aria-hidden': true,
 } as const
+
+/** Icons that sit beside a label: the chevron, the plus. */
+const GLYPH_PROPS = { ...ICON_PROPS, width: 16, height: 16 } as const
 
 /**
  * What an action returned, plus which opening of the form asked for it. See
@@ -171,17 +175,11 @@ export function GroupSection({
         aria-label={group.name}
         className="group/section transition-colors duration-150 data-[drop-target]:bg-accent-soft/50"
       >
-        <tr
-          className={`transition-colors duration-150 in-data-[drop-target]:bg-accent-soft ${
-            open ? 'bg-surface-sunk' : 'bg-surface hover:bg-surface-hover'
-          }`}
-        >
+        <tr className="bg-surface-sunk transition-colors duration-150 in-data-[drop-target]:bg-accent-soft">
           <th
             scope="colgroup"
             colSpan={ITEM_TABLE_COLUMN_COUNT}
-            className={`px-2 py-1.5 text-left font-medium in-data-[drop-target]:shadow-[inset_3px_0_0_var(--accent)] ${
-              open ? 'border-y border-line' : 'border-b border-line-soft'
-            }`}
+            className="border-y border-line px-1.5 py-1.5 text-left font-normal in-data-[drop-target]:shadow-[inset_3px_0_0_var(--accent)]"
           >
             <div className="flex items-center gap-1.5">
               {renaming.open && groupId !== null ? (
@@ -206,10 +204,10 @@ export function GroupSection({
                     button's, so the name turns into a field where it stands
                     instead of jumping left by the width of the arrow.
                   */}
-                  <span className="flex items-center gap-2 px-1 py-0.5">
+                  <span className="flex items-center gap-2 px-1.5 py-0.5">
                     <svg
-                      {...ICON_PROPS}
-                      className={`text-faint ${open ? 'rotate-90' : ''}`}
+                      {...GLYPH_PROPS}
+                      className={`shrink-0 text-muted ${open ? 'rotate-90' : ''}`}
                     >
                       <path d="M6 3.6 10.4 8 6 12.4" />
                     </svg>
@@ -222,7 +220,7 @@ export function GroupSection({
                       onKeyDown={(event) => {
                         if (event.key === 'Escape') setRenaming(false)
                       }}
-                      className={`${INLINE_FIELD_CLASS} w-64 text-xs font-semibold tracking-[0.04em] text-ink uppercase`}
+                      className={`${INLINE_FIELD_CLASS} w-64 text-sm font-medium text-ink`}
                     />
                   </span>
                   <button
@@ -231,7 +229,7 @@ export function GroupSection({
                     aria-label="Guardar el nombre"
                     className={ICON_BUTTON_CLASS}
                   >
-                    <svg {...ICON_PROPS} strokeWidth={2}>
+                    <svg {...ICON_PROPS}>
                       <path d="m3.2 8.4 3.2 3.2 6.4-6.8" />
                     </svg>
                   </button>
@@ -241,12 +239,12 @@ export function GroupSection({
                     aria-label="Cancelar"
                     className={ICON_BUTTON_CLASS}
                   >
-                    <svg {...ICON_PROPS} strokeWidth={2}>
+                    <svg {...ICON_PROPS}>
                       <path d="m4 4 8 8M12 4l-8 8" />
                     </svg>
                   </button>
                   {renameError ? (
-                    <span role="alert" className="text-2xs font-normal normal-case text-danger">
+                    <span role="alert" className="text-xs text-danger">
                       {renameError}
                     </span>
                   ) : null}
@@ -257,15 +255,15 @@ export function GroupSection({
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-label={`${open ? 'Contraer' : 'Expandir'} ${group.name}`}
-                className="flex items-center gap-2 rounded-md px-1 py-0.5 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                className="flex min-w-0 items-center gap-2 rounded-md px-1.5 py-0.5 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
               >
                 <svg
-                  {...ICON_PROPS}
-                  className={`text-faint transition-transform ${open ? 'rotate-90' : ''}`}
+                  {...GLYPH_PROPS}
+                  className={`shrink-0 text-muted transition-transform ${open ? 'rotate-90' : ''}`}
                 >
                   <path d="M6 3.6 10.4 8 6 12.4" />
                 </svg>
-                <span className="text-xs font-semibold tracking-[0.04em] text-ink uppercase transition-colors in-data-[drop-target]:text-accent">
+                <span className="truncate text-sm font-medium text-ink transition-colors in-data-[drop-target]:text-accent">
                   {group.name}
                 </span>
                 {/*
@@ -274,15 +272,13 @@ export function GroupSection({
                   there are none here, the row below says so in words.
                 */}
                 {!open && shownCount > 0 ? (
-                  <span className="text-2xs font-normal tracking-normal text-muted normal-case">
+                  <span className="shrink-0 text-xs whitespace-nowrap text-muted">
                     <span className="num">{shownCount}</span>{' '}
                     {shownCount === 1 ? 'concepto' : 'conceptos'}
                   </span>
                 ) : null}
                 {open && shownCount > 0 ? (
-                  <span className="num rounded-full bg-surface px-1.5 text-2xs text-muted">
-                    {shownCount}
-                  </span>
+                  <span className="num shrink-0 text-xs text-muted">{shownCount}</span>
                 ) : null}
               </button>
               )}
@@ -366,7 +362,7 @@ export function GroupSection({
                       aria-label="Añadir"
                       className={ICON_BUTTON_CLASS}
                     >
-                      <svg {...ICON_PROPS} strokeWidth={2}>
+                      <svg {...ICON_PROPS}>
                         <path d="m3.2 8.4 3.2 3.2 6.4-6.8" />
                       </svg>
                     </button>
@@ -378,7 +374,7 @@ export function GroupSection({
                       aria-label="Cancelar"
                       className={ICON_BUTTON_CLASS}
                     >
-                      <svg {...ICON_PROPS} strokeWidth={2}>
+                      <svg {...ICON_PROPS}>
                         <path d="m4 4 8 8M12 4l-8 8" />
                       </svg>
                     </button>
@@ -409,7 +405,7 @@ export function GroupSection({
               wide as the table. The stacking happens in a div inside it.
             */}
             <td colSpan={ITEM_TABLE_COLUMN_COUNT} className="border-b border-line-soft p-0">
-              <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+              <div className="flex flex-wrap items-center gap-2 px-1.5 py-1.5">
                 {/*
                 The way to add a concept is at the END of the group, where
                 the last row is and where the eye already is after reading
@@ -419,9 +415,9 @@ export function GroupSection({
                   type="button"
                   aria-label={`Añadir concepto a ${group.name}`}
                   onClick={() => setAdding(true)}
-                  className="flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                  className="flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
                 >
-                  <svg {...ICON_PROPS} strokeWidth={1.8} className="text-faint">
+                  <svg {...GLYPH_PROPS} className="shrink-0">
                     <path d="M8 3.4v9.2M3.4 8h9.2" />
                   </svg>
                   {items.length > 0

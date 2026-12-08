@@ -1,8 +1,9 @@
 'use server'
 
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { parseImport, type ImportRow } from '@/lib/price-book/csv'
 import { itemInputToRow, type ItemInput } from '@/lib/price-book/schema'
 import { codedItemPayload } from './coded-item-payload'
@@ -84,7 +85,7 @@ const TOO_LARGE_MESSAGE = 'El archivo es demasiado grande. El máximo son 200 KB
  * named: `23505` is a unique violation -- reachable here only if two imports
  * race to create the same new group -- and `42501` is an RLS refusal,
  * reachable only if a non-admin bypasses the UI and posts to this action
- * directly, since requireAdmin already turned away everyone else.
+ * directly, since requireStaff already turned away everyone else.
  */
 function describeWriteError(error: PostgrestError): string {
   switch (error.code) {
@@ -121,7 +122,7 @@ export async function previewImport(
   _previous: ImportState,
   formData: FormData,
 ): Promise<ImportState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const priceBookId = readBookId(formData)
   if (priceBookId === null) {
@@ -192,7 +193,7 @@ export async function previewImport(
  * near-duplicate.
  */
 async function resolveGroupIds(
-  supabase: Awaited<ReturnType<typeof requireAdmin>>,
+  supabase: SupabaseClient,
   priceBookId: string,
   rows: ImportRow[],
 ): Promise<{ groupIdByName: Map<string, string>; groupsCreated: number } | { error: string }> {
@@ -265,7 +266,7 @@ export async function commitImport(
   _previous: ImportState,
   formData: FormData,
 ): Promise<ImportState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const priceBookId = readBookId(formData)
   if (priceBookId === null) {

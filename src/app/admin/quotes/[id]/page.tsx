@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { PageHeader } from '@/app/admin/page-header'
+import { HEADER_BUTTON_CLASS, HEADER_PRIMARY_BUTTON_CLASS } from '@/app/admin/price-book/ui'
 import { StatusBadge } from '@/app/admin/quotes/status-badge'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { listClientOptions } from '@/lib/clients/queries'
 import { getBookCatalogue, listPriceBooks } from '@/lib/price-book/queries'
 import { buildBoard } from '@/lib/quotes/board'
@@ -34,6 +34,10 @@ export const metadata: Metadata = { title: 'Presupuesto' }
  */
 const FOLD_ABOVE = 300
 
+/** The one way out of an empty board: a link, said quietly under the line. */
+const EMPTY_LINK_CLASS =
+  'text-sm text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+
 /** Reads a query value that may legally arrive repeated (`?q=a&q=b`). */
 function firstValue(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0] ?? ''
@@ -51,7 +55,7 @@ function firstValue(value: string | string[] | undefined): string {
  * book cannot explain, and the catalogue's order as the document's order).
  *
  * Nothing here decides who may read or write any of it: RLS does
- * (0003_rls_policies.sql), requireAdmin only turns a caller RLS would empty into
+ * (0003_rls_policies.sql), requireStaff only turns a caller RLS would empty into
  * a redirect, and the freeze on a sent quote is a trigger
  * (0009_quote_immutability.sql). `editable` below only stops the screen from
  * offering controls whose save the database would refuse.
@@ -63,16 +67,16 @@ export default async function QuoteEditorPage({
   const { id } = await params
   const search = await searchParams
 
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
-  const quote = await getQuote(supabase, id)
+  const quote = await getQuote(supabase, companyId, id)
   if (!quote) {
     notFound()
   }
 
   const editable = isEditable(quote.status)
 
-  const [books, clients] = await Promise.all([listPriceBooks(supabase), listClientOptions(supabase)])
+  const [books, clients] = await Promise.all([listPriceBooks(supabase, companyId), listClientOptions(supabase, companyId)])
 
   const requestedBook = firstValue(search.book)
   const book = books.find((candidate) => candidate.id === requestedBook) ?? books[0] ?? null
@@ -149,74 +153,91 @@ export default async function QuoteEditorPage({
 
   return (
     <>
-      <PageHeader
-        title={quote.reference}
-        meta={
-          <span className="flex items-center gap-2">
-            <StatusBadge status={quote.status} />
-            <span className="max-w-[22rem] truncate text-ink-soft">{quote.title}</span>
-            {quote.client ? (
-              <Link
-                href={`/admin/clients/${quote.client.id}`}
-                className="truncate text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                {quote.client.fullName}
-              </Link>
-            ) : (
-              /* Said out loud rather than left blank: this quote can be written
-                 and sent, and only acceptance will ask for a name. */
-              <span className="text-faint italic">Sin cliente</span>
-            )}
-            {quote.validUntil ? (
-              <span className="num text-faint">{`válido hasta ${quote.validUntil.split('-').reverse().join('/')}`}</span>
-            ) : null}
-            {quote.project ? (
-              <span className="num text-faint">Proyecto {quote.project.reference}</span>
-            ) : null}
+      {/*
+        PageHeader's frame, written out here because this screen's heading is
+        two things at once. The <h1> stays the reference -- it is how the quote
+        is filed, linked and found (the e2e suite reads it) -- but the title is
+        what a person reads, so the title takes the display face and the
+        reference sits beside it small and muted. Same height, padding and rule
+        as every other header, so the strip still lines up across the seam.
+      */}
+      <header className="flex h-14 shrink-0 items-center gap-4 border-b border-line px-4 md:px-8">
+        <div className="flex min-w-0 items-baseline gap-3">
+          <h1 className="num shrink-0 text-sm text-muted">{quote.reference}</h1>
+          {/* A span, not a <p>: globals.css gives <p> `text-wrap: pretty`
+              unlayered, which beats `truncate` and wrapped long titles. */}
+          <span className="display min-w-0 truncate text-xl text-ink md:text-2xl" title={quote.title}>
+            {quote.title}
           </span>
-        }
-      >
-        <Link
-          href="/admin/quotes"
-          className="flex h-8 items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M9.8 3.6 5.4 8l4.4 4.4" />
-          </svg>
-          Presupuestos
-        </Link>
-      </PageHeader>
+        </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-6 py-2.5">
-        <QuoteDetailsButton quote={quote} clients={clients} editable={editable} />
+        <div className="hidden min-w-0 items-center gap-4 overflow-hidden pt-1 text-sm sm:flex">
+          <StatusBadge status={quote.status} className="shrink-0" />
+          {quote.client ? (
+            <Link
+              href={`/admin/clients/${quote.client.id}`}
+              className="min-w-0 truncate text-ink-soft underline-offset-2 transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {quote.client.fullName}
+            </Link>
+          ) : (
+            /* Said out loud rather than left blank: this quote can be written
+               and sent, and only acceptance will ask for a name. */
+            <span className="shrink-0 text-muted">Sin cliente</span>
+          )}
+          {quote.validUntil ? (
+            <span className="num hidden shrink-0 whitespace-nowrap text-muted lg:inline">{`válido hasta ${quote.validUntil.split('-').reverse().join('/')}`}</span>
+          ) : null}
+          {quote.project ? (
+            <span className="num min-w-0 truncate text-muted">Proyecto {quote.project.reference}</span>
+          ) : null}
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Link href="/admin/quotes" className={HEADER_BUTTON_CLASS}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0 text-muted"
+            >
+              <path d="M9.8 3.6 5.4 8l4.4 4.4" />
+            </svg>
+            {/* The phone has the list one tap away in its own bar: the word
+                goes, the name stays. */}
+            <span className="max-sm:sr-only">Presupuestos</span>
+          </Link>
+        </div>
+      </header>
+
+      <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line px-4 py-2 md:px-8">
 
         {/* A GET form, so the filter is in the address: linkable, and working
             before any JavaScript has loaded. */}
-        <form action={base} className={`flex items-center gap-2 ${query.presentation ? 'hidden' : ''}`}>
+        <form
+          action={base}
+          className={`flex min-w-40 items-center gap-2 max-sm:w-full sm:max-w-64 sm:flex-1 ${query.presentation ? 'hidden' : ''}`}
+        >
           {query.book && query.book !== books[0]?.id ? (
             <input type="hidden" name="book" value={query.book} />
           ) : null}
           {query.chosen ? <input type="hidden" name="chosen" value="1" /> : null}
-          <div className="flex h-9 w-64 items-center gap-2 rounded-lg border border-line bg-canvas px-3 focus-within:border-accent focus-within:bg-surface focus-within:ring-2 focus-within:ring-[var(--accent-soft)]">
+          <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
             <svg
-              width="15"
-              height="15"
+              width="16"
+              height="16"
               viewBox="0 0 16 16"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinecap="round"
-              className="shrink-0 text-faint"
+              className="shrink-0 text-muted"
               aria-hidden="true"
             >
               <circle cx="7.2" cy="7.2" r="4.4" />
@@ -236,7 +257,9 @@ export default async function QuoteEditorPage({
           </button>
         </form>
 
-        <div className="flex overflow-hidden rounded-lg border border-line">
+        {/* The three ways of looking at the quote, first: they decide what the
+            rest of the bar does. */}
+        <div className="order-first flex max-w-full overflow-x-auto rounded-lg bg-surface-sunk p-0.5" role="group" aria-label="Vista">
           {(
             [
               { label: 'Todo el tarifario', to: { chosen: false, presentation: false }, on: !query.chosen && !query.presentation },
@@ -248,8 +271,8 @@ export default async function QuoteEditorPage({
               key={tab.label}
               href={href(tab.to)}
               aria-current={tab.on ? 'true' : undefined}
-              className={`flex h-9 items-center px-3 text-xs transition-colors ${
-                tab.on ? 'bg-ink font-medium text-canvas' : 'bg-surface text-muted hover:bg-surface-hover'
+              className={`flex h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-[background-color,color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+                tab.on ? 'bg-surface text-ink shadow-card ring-1 ring-line' : 'text-muted hover:text-ink'
               }`}
             >
               {tab.label}
@@ -270,15 +293,24 @@ export default async function QuoteEditorPage({
 
         <span className="ml-auto" />
 
+        <QuoteDetailsButton quote={quote} clients={clients} editable={editable} />
+
+        {/* The document as it leaves the office, in a tab of its own. */}
+        <a href={`${base}/pdf`} target="_blank" rel="noreferrer" className={`${HEADER_BUTTON_CLASS} max-sm:w-9 max-sm:px-0`}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0 text-muted">
+            <path d="M9.4 2.4H4.6a1 1 0 0 0-1 1v9.2a1 1 0 0 0 1 1h6.8a1 1 0 0 0 1-1V5.4Z" />
+            <path d="M9.4 2.4v3h3" />
+          </svg>
+          <span className="max-sm:sr-only">PDF</span>
+        </a>
+
         {/* Nothing to save on a quote whose lines are frozen. */}
         {editable ? <SaveNowButton /> : null}
 
-        <SendQuoteButton
-          quote={sendable}
-          className="flex h-9 items-center gap-1.5 rounded-lg border border-ink bg-ink px-3 text-xs font-medium text-canvas transition-colors hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        />
+        <SendQuoteButton quote={sendable} className={HEADER_PRIMARY_BUTTON_CLASS} />
 
         <QuoteMenu
+          size="md"
           quote={{ ...sendable, lineCount: quote.items.length, projectReference: quote.project?.reference ?? null }}
         />
       </div>
@@ -302,20 +334,20 @@ export default async function QuoteEditorPage({
         Without it a sent quote looked like a broken editor.
       */}
       {!editable ? (
-        <p className="border-b border-line bg-surface-sunk px-6 py-2 text-xs text-muted">
+        <p className="border-b border-line bg-surface-sunk px-4 py-2 text-xs text-muted md:px-8">
           {frozenReason(quote.status)}
         </p>
       ) : null}
 
       {quote.status === 'accepted' ? (
-        <p className="flex flex-wrap items-center gap-2 border-b border-success/30 bg-success-soft px-6 py-2 text-xs text-success">
+        <p className="flex flex-wrap items-center gap-2 border-b border-success/30 bg-success-soft px-4 py-2 text-xs text-success md:px-8">
           <svg
-            width="14"
-            height="14"
+            width="16"
+            height="16"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.9"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
@@ -325,8 +357,8 @@ export default async function QuoteEditorPage({
           {quote.signedName
             ? `Firmado por ${quote.signedName}${
                 quote.signedAt ? ` el ${quote.signedAt.slice(0, 10).split('-').reverse().join('/')}` : ''
-              } desde el enlace.`
-            : 'Aceptado.'}
+              } desde el enlace`
+            : 'Aceptado'}
           {quote.project ? (
             <span className="num text-success/80">{`Proyecto ${quote.project.reference}`}</span>
           ) : null}
@@ -334,21 +366,21 @@ export default async function QuoteEditorPage({
       ) : null}
 
       {quote.status === 'rejected' ? (
-        <p className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-sunk px-6 py-2 text-xs text-muted">
+        <p className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-sunk px-4 py-2 text-xs text-muted md:px-8">
           El cliente lo rechazó
           {quote.respondedAt
             ? ` el ${quote.respondedAt.slice(0, 10).split('-').reverse().join('/')}`
             : ''}
           .
           {quote.rejectionReason ? (
-            <span className="text-ink-soft italic">«{quote.rejectionReason}»</span>
+            <span className="text-ink-soft">«{quote.rejectionReason}»</span>
           ) : null}
         </p>
       ) : null}
 
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-6 py-4">
+      <div className="relative min-h-0 flex-1 overflow-y-auto p-4 md:p-8">
         {catalogue.capped ? (
-          <p className="mb-3 rounded-lg border border-warn/40 bg-warn-soft px-3 py-2 text-xs text-warn">
+          <p className="mb-4 rounded-lg border border-warn/40 bg-warn-soft px-4 py-2 text-xs text-warn">
             Este tarifario tiene {catalogue.conceptCount} conceptos y la pantalla muestra los
             primeros 1000. Filtra para llegar al resto; las líneas que ya tiene el presupuesto se
             siguen viendo todas.
@@ -363,43 +395,24 @@ export default async function QuoteEditorPage({
             editable={editable}
           />
         ) : board.sections.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-line bg-surface px-5 py-16 text-center">
-            <span className="text-faint">
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3.4 2.6h9.2v10.8H3.4Z" />
-                <path d="M5.6 5.8h4.8M5.6 8h4.8M5.6 10.2h2.8" />
-              </svg>
-            </span>
+          <div className="flex flex-col items-center gap-2 py-16 text-center">
             <p className="text-sm text-muted">
               {books.length === 0
-                ? 'No hay ningún tarifario todavía.'
+                ? 'No hay ningún tarifario todavía'
                 : filtering
-                  ? 'Nada coincide con el filtro.'
-                  : 'Este tarifario está vacío.'}
+                  ? 'Nada coincide con el filtro'
+                  : 'Este tarifario está vacío'}
             </p>
             {books.length === 0 ? (
-              <Link href="/admin/price-books" className="text-xs text-accent underline">
+              <Link href="/admin/price-books" className={EMPTY_LINK_CLASS}>
                 Crear el primer tarifario
               </Link>
             ) : filtering ? (
-              <Link href={href({ q: '', chosen: false })} className="text-xs text-accent underline">
+              <Link href={href({ q: '', chosen: false })} className={EMPTY_LINK_CLASS}>
                 Ver el tarifario entero
               </Link>
             ) : (
-              <Link
-                href={`/admin/price-books/${book?.id ?? ''}`}
-                className="text-xs text-accent underline"
-              >
+              <Link href={`/admin/price-books/${book?.id ?? ''}`} className={EMPTY_LINK_CLASS}>
                 Añadir conceptos a {book?.name}
               </Link>
             )}

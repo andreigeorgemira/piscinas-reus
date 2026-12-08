@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { adminDb, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, defaultCompanyId, resetDatabase, uniqueEmail } from './helpers/db'
 
 describe('core schema', () => {
   beforeAll(resetDatabase)
@@ -9,7 +9,7 @@ describe('core schema', () => {
     const email = uniqueEmail('ana')
     const { data, error } = await adminDb()
       .from('clients')
-      .insert({ email, full_name: 'Ana Ruiz', city: 'Reus' })
+      .insert({ company_id: await defaultCompanyId(), email, full_name: 'Ana Ruiz', city: 'Reus' })
       .select()
       .single()
 
@@ -21,11 +21,11 @@ describe('core schema', () => {
   it('treats client email as case insensitive and unique', async () => {
     const db = adminDb()
     const email = uniqueEmail('Carlos')
-    await db.from('clients').insert({ email, full_name: 'Carlos' })
+    await db.from('clients').insert({ company_id: await defaultCompanyId(), email, full_name: 'Carlos' })
 
     const { error } = await db
       .from('clients')
-      .insert({ email: email.toUpperCase(), full_name: 'Carlos again' })
+      .insert({ company_id: await defaultCompanyId(), email: email.toUpperCase(), full_name: 'Carlos again' })
 
     expect(error?.code).toBe('23505')
   })
@@ -34,11 +34,12 @@ describe('core schema', () => {
     const db = adminDb()
     const { data: client } = await db
       .from('clients')
-      .insert({ email: uniqueEmail('eva'), full_name: 'Eva' })
+      .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('eva'), full_name: 'Eva' })
       .select()
       .single()
 
     const { error } = await db.from('quotes').insert({
+      company_id: await defaultCompanyId(),
       client_id: client!.id,
       reference: 'Q-2026-9001',
       title: 'Piscina 8x4',
@@ -53,13 +54,14 @@ describe('core schema', () => {
     const db = adminDb()
     const { data: client } = await db
       .from('clients')
-      .insert({ email: uniqueEmail('luis'), full_name: 'Luis' })
+      .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('luis'), full_name: 'Luis' })
       .select()
       .single()
 
     const { data: quote, error } = await db
       .from('quotes')
       .insert({
+        company_id: await defaultCompanyId(),
         client_id: client!.id,
         reference: 'Q-2026-9002',
         title: 'Mantenimiento anual',
@@ -77,12 +79,13 @@ describe('core schema', () => {
     const db = adminDb()
     const { data: client } = await db
       .from('clients')
-      .insert({ email: uniqueEmail('mar'), full_name: 'Mar' })
+      .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('mar'), full_name: 'Mar' })
       .select()
       .single()
     const { data: quote } = await db
       .from('quotes')
       .insert({
+        company_id: await defaultCompanyId(),
         client_id: client!.id,
         reference: 'Q-2026-9003',
         title: 'Reforma',
@@ -112,12 +115,13 @@ describe('core schema', () => {
     const db = adminDb()
     const { data: client } = await db
       .from('clients')
-      .insert({ email: uniqueEmail('nuria'), full_name: 'Nuria' })
+      .insert({ company_id: await defaultCompanyId(), email: uniqueEmail('nuria'), full_name: 'Nuria' })
       .select()
       .single()
     const { data: quote } = await db
       .from('quotes')
       .insert({
+        company_id: await defaultCompanyId(),
         client_id: client!.id,
         reference: 'Q-2026-9004',
         title: 'Depuradora',

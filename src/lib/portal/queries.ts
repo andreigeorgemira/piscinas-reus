@@ -18,6 +18,11 @@ export type PortalQuote = {
   sentAt: string | null
   validUntil: string | null
   accessToken: string
+  /**
+   * Who sent it. A person can be the client of several companies, and a
+   * reference is only unique within one of them.
+   */
+  companyName: string | null
   /** What the client would pay: with VAT when the quote carries it. */
   total: number
   vatIncluded: boolean
@@ -29,6 +34,8 @@ export type PortalProject = {
   name: string
   status: 'pending' | 'in_progress' | 'completed' | 'cancelled'
   startDatePlanned: string | null
+  /** The company doing the work. */
+  companyName: string | null
 }
 
 export const PROJECT_STATUS_LABELS: Record<PortalProject['status'], string> = {
@@ -52,6 +59,7 @@ type QuoteRow = {
   sent_at: string | null
   valid_until: string | null
   access_token: string
+  company_name: string | null
 }
 
 type TotalsRow = {
@@ -65,7 +73,7 @@ export async function listPortalQuotes(supabase: SupabaseClient): Promise<Portal
   const [quotes, totals] = await Promise.all([
     supabase
       .from('client_quotes')
-      .select('id, reference, title, status, sent_at, valid_until, access_token')
+      .select('id, reference, title, status, sent_at, valid_until, access_token, company_name')
       .order('sent_at', { ascending: false, nullsFirst: false }),
     supabase.from('client_quote_totals').select('quote_id, grand_total, vat_rate, total_with_vat'),
   ])
@@ -85,6 +93,7 @@ export async function listPortalQuotes(supabase: SupabaseClient): Promise<Portal
       sentAt: row.sent_at,
       validUntil: row.valid_until,
       accessToken: row.access_token,
+      companyName: row.company_name,
       total: Number(vatIncluded ? total!.total_with_vat : (total?.grand_total ?? 0)),
       vatIncluded,
     }
@@ -94,17 +103,27 @@ export async function listPortalQuotes(supabase: SupabaseClient): Promise<Portal
 export async function listPortalProjects(supabase: SupabaseClient): Promise<PortalProject[]> {
   const { data, error } = await supabase
     .from('client_projects')
-    .select('id, reference, name, status, start_date_planned')
+    .select('id, reference, name, status, start_date_planned, company_name')
     .order('created_at', { ascending: false })
   if (error) throw error
 
-  return (data as { id: string; reference: string; name: string; status: PortalProject['status']; start_date_planned: string | null }[]).map(
+  return (
+    data as {
+      id: string
+      reference: string
+      name: string
+      status: PortalProject['status']
+      start_date_planned: string | null
+      company_name: string | null
+    }[]
+  ).map(
     (row) => ({
       id: row.id,
       reference: row.reference,
       name: row.name,
       status: row.status,
       startDatePlanned: row.start_date_planned,
+      companyName: row.company_name,
     }),
   )
 }

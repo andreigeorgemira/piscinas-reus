@@ -42,23 +42,23 @@ export function SaveNowButton() {
           toast.success('Todo guardado')
         })
       }}
-      className={HEADER_BUTTON_CLASS}
+      className={`${HEADER_BUTTON_CLASS} max-sm:w-9 max-sm:px-0`}
     >
       <svg
-        width="13"
-        height="13"
+        width="16"
+        height="16"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.9"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="text-success"
+        className="shrink-0 text-muted"
         aria-hidden="true"
       >
         <path d="m3.2 8.4 3.2 3.2 6.4-6.8" />
       </svg>
-      {pending ? 'Guardando…' : 'Guardar'}
+      <span className="max-sm:sr-only">{pending ? 'Guardando…' : 'Guardar'}</span>
     </button>
   )
 }

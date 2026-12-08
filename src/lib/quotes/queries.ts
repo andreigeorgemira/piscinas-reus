@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { UnitType } from '@/lib/price-book/schema'
 import { escapeFilterTerm } from '@/lib/supabase/filters'
-import type { GroupDisplay, GroupSetting } from './presentation'
+import { roundMoney } from '@/lib/money'
+import { documentSections, presentationOrder, UNGROUPED_LABEL, type GroupDisplay, type GroupSetting } from './presentation'
+import { lineTotal } from './totals'
 import type { QuoteStatus } from './status'
 
 /** How many quotes one screen holds. */
@@ -286,6 +288,7 @@ type QuoteListRowResponse = {
  */
 export async function listQuotes(
   supabase: SupabaseClient,
+  companyId: string,
   filter: QuoteFilter = {},
 ): Promise<QuoteListing> {
   const pageSize = Math.max(1, Math.trunc(filter.pageSize ?? DEFAULT_PAGE_SIZE))
@@ -298,6 +301,9 @@ export async function listQuotes(
       'id, reference, title, status, client_id, created_at, sent_at, valid_until, access_token, clients(full_name, email), projects(reference), quote_items(count)',
       { count: 'exact' },
     )
+    // RLS lets a person read every company they work in; the list is the
+    // one they are working in now.
+    .eq('company_id', companyId)
 
   if (filter.status) {
     query = query.eq('status', filter.status)
@@ -319,6 +325,7 @@ export async function listQuotes(
     const { data: matches, error } = await supabase
       .from('clients')
       .select('id')
+      .eq('company_id', companyId)
       .or(`full_name.ilike."*${term}*",email.ilike."*${term}*"`)
       .limit(CLIENT_MATCH_LIMIT)
 
@@ -436,8 +443,11 @@ type QuoteDetailResponse = {
 }
 
 /**
- * One quote with everything its editor renders, or null when it does not exist
- * (or RLS hides it).
+ * One quote of the company being worked in, with everything its editor
+ * renders, or null when it does not exist, RLS hides it, or it belongs to
+ * another company the person also works in -- the screen around it (clients,
+ * price books, VAT default) is that company's, and mixing the two would offer
+ * choices the database then refuses.
  *
  * Lines are ordered by `position`, then by creation: position is what dragging
  * a row writes, and two lines added in the same second before anything was
@@ -445,6 +455,7 @@ type QuoteDetailResponse = {
  */
 export async function getQuote(
   supabase: SupabaseClient,
+  companyId: string,
   id: string,
 ): Promise<QuoteDetail | null> {
   const [quoteResult, totals] = await Promise.all([
@@ -459,6 +470,7 @@ export async function getQuote(
          quote_groups(name, position, display)`,
       )
       .eq('id', id)
+      .eq('company_id', companyId)
       .order('position', { referencedTable: 'quote_items' })
       .order('created_at', { referencedTable: 'quote_items' })
       .maybeSingle(),
@@ -506,4 +518,70 @@ export async function getQuote(
     items: row.quote_items.map(toItem),
     totals: totals.get(id) ?? ZERO_TOTALS,
   }
+}
+
+/** What a quote card draws as its little document: the groups and their subtotals. */
+export type QuoteCardSummary = {
+  groups: { name: string; subtotal: number; lineCount: number }[]
+  extrasCount: number
+}
+
+/**
+ * The contents of a page of quotes, summarised for their cards: each quote's
+ * groups in the order its document prints them, with their subtotals.
+ *
+ * Two reads for the whole page (lines and group settings), not one per card.
+ * Staff-only like everything here: RLS answers nothing to anybody else.
+ */
+export async function listQuoteCardSummaries(
+  supabase: SupabaseClient,
+  quoteIds: string[],
+): Promise<Record<string, QuoteCardSummary>> {
+  if (quoteIds.length === 0) return {}
+
+  const [lines, settings] = await Promise.all([
+    supabase
+      .from('quote_items')
+      .select('quote_id, group_name, quantity, unit_price, discount_pct, is_recommended, position, created_at')
+      .in('quote_id', quoteIds),
+    supabase.from('quote_groups').select('quote_id, name, position, display').in('quote_id', quoteIds),
+  ])
+  if (lines.error) throw lines.error
+  if (settings.error) throw settings.error
+
+  type Line = {
+    quote_id: string
+    group_name: string | null
+    quantity: number
+    unit_price: number
+    discount_pct: number
+    is_recommended: boolean
+    position: number
+    created_at: string
+  }
+
+  const summaries: Record<string, QuoteCardSummary> = {}
+  for (const id of quoteIds) {
+    const own = (lines.data as Line[])
+      .filter((line) => line.quote_id === id)
+      .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+      .map((line) => ({
+        groupName: line.group_name,
+        isRecommended: line.is_recommended,
+        total: lineTotal({ quantity: Number(line.quantity), unitPrice: Number(line.unit_price), discountPct: Number(line.discount_pct) }),
+      }))
+    const groupSettings = (settings.data as (GroupSetting & { quote_id: string })[]).filter(
+      (setting) => setting.quote_id === id,
+    )
+
+    summaries[id] = {
+      groups: documentSections(presentationOrder(own, groupSettings), groupSettings).map((section) => ({
+        name: section.groupName ?? UNGROUPED_LABEL,
+        subtotal: roundMoney(section.lines.reduce((sum, line) => sum + line.total, 0)),
+        lineCount: section.lines.length,
+      })),
+      extrasCount: own.filter((line) => line.isRecommended).length,
+    }
+  }
+  return summaries
 }

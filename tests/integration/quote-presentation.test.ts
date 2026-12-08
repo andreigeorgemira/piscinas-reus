@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { adminDb, anonDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, anonDb, createUser, defaultCompanyId, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 
 /**
  * 0018_company_settings.sql and 0019_quote_vat_and_presentation.sql: the
@@ -25,7 +25,7 @@ type Line = {
 async function quoteWith(lines: Line[], vatRate: number | null = null): Promise<string> {
   const { data, error } = await staff
     .from('quotes')
-    .insert({ client_id: clientId, title: 'Piscina', vat_rate: vatRate })
+    .insert({ company_id: await defaultCompanyId(), client_id: clientId, title: 'Piscina', vat_rate: vatRate })
     .select('id')
     .single()
   if (error) throw error
@@ -61,7 +61,7 @@ beforeAll(async () => {
   const email = uniqueEmail('presentation-client')
   const { data, error } = await adminDb()
     .from('clients')
-    .insert({ email, full_name: 'Familia Pons' })
+    .insert({ company_id: await defaultCompanyId(), email, full_name: 'Familia Pons' })
     .select('id')
     .single()
   if (error) throw error

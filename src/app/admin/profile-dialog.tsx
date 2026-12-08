@@ -7,7 +7,7 @@ import { updateProfile } from './profile-actions'
 import { idleProfileState } from './profile-state'
 
 const FIELD_CLASS =
-  'h-9 rounded-md border border-line bg-surface px-2.5 text-base text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
+  'h-9 rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
 
 /**
  * The signed-in user's own details. Two fields, because two is what the
@@ -42,16 +42,16 @@ export function ProfileDialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-5 shadow-pop">
-          <DialogPrimitive.Title className="text-base font-semibold">
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] data-[state=open]:animate-[overlay-in_160ms_ease-out]" />
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-6 shadow-pop">
+          <DialogPrimitive.Title className="display text-xl text-ink">
             Tu perfil
           </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="pt-1 text-xs text-muted">
+          <DialogPrimitive.Description className="pt-2 text-sm text-muted">
             {email}
           </DialogPrimitive.Description>
 
-          <form action={formAction} className="flex flex-col gap-4 pt-4">
+          <form action={formAction} className="flex flex-col gap-4 pt-5">
             <div className="flex flex-col gap-1.5">
               <label htmlFor={nameId} className="text-xs font-medium">
                 Nombre y apellidos
@@ -87,11 +87,11 @@ export function ProfileDialog({
               </p>
             ) : null}
 
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2 pt-2">
               <DialogPrimitive.Close asChild>
                 <button
                   type="button"
-                  className="flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink-soft hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="flex h-9 items-center rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Cancelar
                 </button>
@@ -99,7 +99,7 @@ export function ProfileDialog({
               <button
                 type="submit"
                 disabled={pending}
-                className="flex h-8 items-center rounded-md border border-ink bg-ink px-3 text-xs font-medium text-canvas hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                className="flex h-9 items-center rounded-lg border border-primary bg-primary px-3.5 text-sm font-medium text-primary-ink transition-colors hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
               >
                 {pending ? 'Guardando…' : 'Guardar'}
               </button>

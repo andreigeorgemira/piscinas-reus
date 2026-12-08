@@ -47,7 +47,14 @@ from (values
 ) as v(group_name, code, name, description, unit, cost, price)
 join public.price_book_groups g on g.name = v.group_name;
 
-insert into public.clients (email, full_name, phone, address, city, postal_code) values
+-- Clients belong to a company (0020): the one 0020 made, the only one a
+-- fresh database has. Price-book groups and items need no such line -- they
+-- take their company from their book (inherit_company_id).
+insert into public.clients (company_id, email, full_name, phone, address, city, postal_code)
+select c.id, v.email, v.full_name, v.phone, v.address, v.city, v.postal_code
+from (values
   ('ana.ruiz@example.test',    'Ana Ruiz Mora',       '655112233', 'Carrer de Sant Joan 14', 'Reus',     '43201'),
   ('jordi.pons@example.test',  'Jordi Pons Vila',     '655445566', 'Avinguda Diagonal 3',    'Cambrils', '43850'),
-  ('marta.sole@example.test',  'Marta Sole Ferrer',   '655778899', 'Carrer del Mar 27',      'Salou',    '43840');
+  ('marta.sole@example.test',  'Marta Sole Ferrer',   '655778899', 'Carrer del Mar 27',      'Salou',    '43840')
+) as v(email, full_name, phone, address, city, postal_code)
+cross join (select id from public.companies order by created_at, id limit 1) c;

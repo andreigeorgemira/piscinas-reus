@@ -81,7 +81,7 @@ export function ItemFields({
           because this is the only place to write one. It is the one field
           that can make the open row taller than the closed one.
         */}
-        <div className="flex flex-col gap-[3px]">
+        <div className="flex flex-col gap-1">
           <input
             form={formId}
             name="name"
@@ -89,7 +89,7 @@ export function ItemFields({
             defaultValue={item?.name ?? ''}
             maxLength={200}
             placeholder="Nombre del concepto"
-            className={`${FILL} font-medium`}
+            className={FILL}
           />
           <input
             form={formId}
@@ -123,8 +123,8 @@ export function ItemFields({
             ))}
           </select>
           <svg
-            width={12}
-            height={12}
+            width={16}
+            height={16}
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"

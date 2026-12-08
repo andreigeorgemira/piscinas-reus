@@ -1,5 +1,5 @@
 import { renderToBuffer } from '@react-pdf/renderer'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { fromQuoteDetail, QuoteDocument } from '@/lib/quotes/pdf'
 import { getQuote } from '@/lib/quotes/queries'
 import { getCompanySettings } from '@/lib/settings/queries'
@@ -12,7 +12,7 @@ import { getCompanySettings } from '@/lib/settings/queries'
  * band saying so across the top, and the signature block appears once there is
  * a signature to show.
  *
- * requireAdmin, then RLS: the read goes through the caller's own session, so a
+ * requireStaff, then RLS: the read goes through the caller's own session, so a
  * non-admin gets nothing to render even if they reach this address.
  */
 export const runtime = 'nodejs'
@@ -23,8 +23,8 @@ export async function GET(
 ) {
   const { id } = await params
 
-  const supabase = await requireAdmin()
-  const quote = await getQuote(supabase, id)
+  const { supabase, companyId } = await requireStaff()
+  const quote = await getQuote(supabase, companyId, id)
 
   if (!quote) {
     return new Response('No encontrado', { status: 404 })
@@ -35,7 +35,9 @@ export async function GET(
   // quotes only).
   const [{ data: signature, error: signatureError }, company] = await Promise.all([
     supabase.from('quotes').select('signature_image').eq('id', id).maybeSingle(),
-    getCompanySettings(supabase),
+    // getQuote only returns quotes of this company, so its letterhead is this
+    // company's.
+    getCompanySettings(supabase, companyId),
   ])
   if (signatureError) throw signatureError
 

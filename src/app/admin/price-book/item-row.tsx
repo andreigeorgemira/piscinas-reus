@@ -212,7 +212,7 @@ export const ItemRow = memo(function ItemRow({
                   aria-label="Guardar"
                   className={ICON_BUTTON_CLASS}
                 >
-                  <svg {...ICON_PROPS} strokeWidth={2}>
+                  <svg {...ICON_PROPS}>
                     <path d="m3.2 8.4 3.2 3.2 6.4-6.8" />
                   </svg>
                 </button>
@@ -224,7 +224,7 @@ export const ItemRow = memo(function ItemRow({
                   aria-label="Cancelar"
                   className={ICON_BUTTON_CLASS}
                 >
-                  <svg {...ICON_PROPS} strokeWidth={2}>
+                  <svg {...ICON_PROPS}>
                     <path d="m4 4 8 8M12 4l-8 8" />
                   </svg>
                 </button>
@@ -284,20 +284,18 @@ export const ItemRow = memo(function ItemRow({
               </PopoverTrigger>
             </Tooltip>
             <PopoverContent align="start" className="max-h-72 w-56 overflow-y-auto">
-              <span className="block px-2.5 py-1.5 text-2xs font-medium tracking-[0.06em] text-faint uppercase">
-                Mover a
-              </span>
+              <span className="block px-2.5 py-1.5 text-xs text-muted">Mover a</span>
               {[{ id: null as string | null, name: 'Sin grupo' }, ...groups].map((group) => (
                 <button
                   key={group.id ?? 'ungrouped'}
                   type="button"
                   disabled={group.name === groupName}
                   onClick={() => moveTo(item, group.id, group.name)}
-                  className="flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-surface-hover disabled:text-faint disabled:hover:bg-transparent"
+                  className="flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-surface-hover disabled:text-faint disabled:hover:bg-transparent"
                 >
                   {group.name}
                   {group.name === groupName ? (
-                    <span className="ml-auto text-2xs text-faint">actual</span>
+                    <span className="ml-auto text-xs text-faint">actual</span>
                   ) : null}
                 </button>
               ))}
@@ -316,11 +314,11 @@ export const ItemRow = memo(function ItemRow({
             the name is a description nobody reads.
           */}
           <div className="flex min-w-0 flex-col">
-            <span className="truncate font-medium" title={item.name}>
+            <span className="truncate" title={item.name}>
               {item.name}
             </span>
             {item.description ? (
-              <span className="truncate text-xs text-faint" title={item.description}>
+              <span className="truncate text-xs text-muted" title={item.description}>
                 {item.description}
               </span>
             ) : null}
@@ -333,13 +331,17 @@ export const ItemRow = memo(function ItemRow({
           {formatEuros(item.unitPrice)}
         </td>
 
-        {/* Text, not only the grey row: colour alone is not a state. */}
+        {/*
+          Text, not only the grey row: colour alone is not a state. "Sí" is
+          the usual case, so it sits back in the faintest grey; a retired row
+          is the one worth seeing, so it gets the dot.
+        */}
         <td className={CELL_CLASS}>
           {item.isActive ? (
             <span className="text-xs text-faint">Sí</span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-warn/40 bg-warn-soft px-2 py-0.5 text-2xs text-warn">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-warn" />
+            <span className="inline-flex items-center gap-1.5 text-xs text-warn">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-warn" />
               No
             </span>
           )}

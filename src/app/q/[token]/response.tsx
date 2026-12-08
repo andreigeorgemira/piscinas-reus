@@ -103,9 +103,9 @@ export function QuoteResponse({
   }
 
   return (
-    <section className="rounded-xl border border-line bg-surface p-5 shadow-card">
-      <h2 className="text-sm font-semibold">Firmar el presupuesto</h2>
-      <p className="pt-1 text-xs text-muted">
+    <section className="rounded-xl border border-line bg-surface p-6 shadow-card sm:px-8">
+      <h2 className="text-lg font-medium text-ink">Firmar el presupuesto</h2>
+      <p className="pt-1.5 text-sm text-muted">
         {`Al firmar aceptas los ${formatEuros(total)}${vatIncluded ? ' (IVA incluido)' : ''} de arriba, con los extras que hayas marcado.`}
       </p>
 
@@ -114,7 +114,7 @@ export function QuoteResponse({
         <input type="hidden" name="signature" ref={signature} />
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor={nameId} className="text-xs font-medium">
+          <label htmlFor={nameId} className="text-sm font-medium text-ink">
             Nombre y apellidos
             <span className="text-danger" title="Obligatorio">
               {' *'}
@@ -132,8 +132,8 @@ export function QuoteResponse({
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-medium">Firma (opcional)</span>
-          <div className="relative rounded-md border border-dashed border-line bg-canvas">
+          <span className="text-sm font-medium text-ink">Firma (opcional)</span>
+          <div className="relative rounded-lg border border-dashed border-line bg-canvas">
             <canvas
               ref={canvas}
               width={640}
@@ -171,7 +171,7 @@ export function QuoteResponse({
         <button
           type="submit"
           disabled={accepting}
-          className="flex h-11 items-center justify-center rounded-lg border border-ink bg-ink px-5 text-sm font-semibold text-canvas transition-colors hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+          className="flex h-11 items-center justify-center rounded-lg border border-primary bg-primary px-5 text-sm font-medium text-primary-ink transition-colors hover:border-primary-hover hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
         >
           {accepting ? 'Firmando…' : 'Acepto el presupuesto'}
         </button>
@@ -181,7 +181,7 @@ export function QuoteResponse({
         {rejecting ? (
           <form action={rejectAction} className="flex flex-col gap-2 border-t border-line pt-4">
             <input type="hidden" name="token" value={token} />
-            <label htmlFor={reasonId} className="text-xs font-medium">
+            <label htmlFor={reasonId} className="text-sm font-medium text-ink">
               ¿Nos cuentas por qué? (opcional)
             </label>
             <textarea
@@ -201,14 +201,14 @@ export function QuoteResponse({
               <button
                 type="button"
                 onClick={() => setRejecting(false)}
-                className="flex h-9 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink-soft hover:bg-surface-hover"
+                className="flex h-9 items-center rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-hover"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={sendingRejection}
-                className="flex h-9 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-danger hover:bg-danger-soft disabled:opacity-60"
+                className="flex h-9 items-center rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-danger transition-colors hover:bg-danger-soft disabled:opacity-60"
               >
                 {sendingRejection ? 'Enviando…' : 'Enviar respuesta'}
               </button>
@@ -218,7 +218,7 @@ export function QuoteResponse({
           <button
             type="button"
             onClick={() => setRejecting(true)}
-            className="text-xs text-muted underline underline-offset-2 hover:text-ink"
+            className="text-sm text-muted underline underline-offset-4 transition-colors hover:text-ink"
           >
             No me interesa
           </button>

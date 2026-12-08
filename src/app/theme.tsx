@@ -77,12 +77,12 @@ export function setThemeChoice(theme: Theme) {
 function icon(paths: ReactNode) {
   return (
     <svg
-      width="15"
-      height="15"
+      width="14"
+      height="14"
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.4"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -156,7 +156,7 @@ export function ThemeSlider() {
       */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-1 left-1 rounded-md bg-surface shadow-card transition-transform duration-200 ease-out motion-reduce:transition-none"
+        className="pointer-events-none absolute inset-y-1 left-1 rounded bg-surface shadow-card transition-transform duration-200 ease-out motion-reduce:transition-none"
         style={{
           width: 'calc((100% - 0.5rem) / 3)',
           transform: `translateX(${index * 100}%)`,
@@ -171,7 +171,7 @@ export function ThemeSlider() {
             role="radio"
             aria-checked={active}
             onClick={() => setThemeChoice(option.value)}
-            className={`relative z-10 flex h-7 items-center justify-center gap-1.5 rounded-md text-2xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+            className={`relative z-10 flex h-7 items-center justify-center gap-1.5 rounded text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
               active ? 'text-ink' : 'text-muted hover:text-ink'
             }`}
           >

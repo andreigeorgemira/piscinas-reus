@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { adminDb, anonDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, anonDb, createUser, defaultCompanyId, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 /**
@@ -20,7 +20,7 @@ type Quote = { id: string; token: string }
 async function newQuote(title: string, withClient = true): Promise<Quote> {
   const { data, error } = await staff
     .from('quotes')
-    .insert({ client_id: withClient ? clientId : null, title })
+    .insert({ company_id: await defaultCompanyId(), client_id: withClient ? clientId : null, title })
     .select('id, access_token')
     .single()
   if (error) throw error
@@ -68,6 +68,7 @@ beforeAll(async () => {
   const { data, error } = await adminDb()
     .from('clients')
     .insert({
+      company_id: await defaultCompanyId(),
       email: uniqueEmail('link-client'),
       full_name: 'Familia Soler',
       address: 'Camí de la Pedrera 12',

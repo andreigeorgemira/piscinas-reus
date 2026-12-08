@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { adminDb, anonDb, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, anonDb, createClientUser, createUser, makeAdmin, resetDatabase, uniqueEmail } from './helpers/db'
 
 describe('authorization helpers', () => {
   beforeAll(resetDatabase)
@@ -50,7 +50,7 @@ describe('authorization helpers', () => {
   })
 
   it('resolves the caller\'s own client id when one is linked', async () => {
-    const { id: userId, db } = await createUser(uniqueEmail('linked'))
+    const { id: userId, db } = await createClientUser(uniqueEmail('linked'))
     // The account-linking trigger (migration 0008) creates the clients row
     // automatically once the email is confirmed.
     const { data: client, error } = await adminDb()

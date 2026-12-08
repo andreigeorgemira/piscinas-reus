@@ -4,7 +4,7 @@ import { useId } from 'react'
 import { VAT_RATE_CHOICES, vatChoiceLabel } from '@/lib/vat'
 
 const FIELD_CLASS =
-  'h-9 w-full rounded-md border bg-surface pr-8 pl-2.5 text-right text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-70'
+  'num h-9 w-full rounded-lg border bg-surface pr-8 pl-3 text-right text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:opacity-70'
 
 /** How a rate is written back into the box: '21', '10,5', or '' for none. */
 function boxValue(rate: number | null): string {
@@ -37,7 +37,7 @@ export function VatField({
 }) {
   const id = useId()
   const listId = `${id}-rates`
-  const note = hint ?? 'Déjalo vacío para un presupuesto sin IVA («IVA no incluido»).'
+  const note = hint ?? 'Déjalo vacío para un presupuesto sin IVA («IVA no incluido»)'
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -59,7 +59,7 @@ export function VatField({
           aria-describedby={`${id}-note`}
           className={`${FIELD_CLASS} ${error ? 'border-danger' : 'border-line'}`}
         />
-        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-sm text-muted">
+        <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted">
           %
         </span>
       </div>
@@ -68,7 +68,7 @@ export function VatField({
           <option key={rate} value={boxValue(rate)} label={vatChoiceLabel(rate)} />
         ))}
       </datalist>
-      <p id={`${id}-note`} className={`text-2xs ${error ? 'text-danger' : 'text-faint'}`}>
+      <p id={`${id}-note`} className={`text-xs ${error ? 'text-danger' : 'text-muted'}`}>
         {error ?? note}
       </p>
     </div>

@@ -60,15 +60,15 @@ export function Extras({
     .reduce((sum, extra) => sum + extra.lineTotal, 0)
 
   return (
-    <section className="rounded-xl border border-accent/30 bg-accent-soft/60 p-5">
+    <section className="rounded-xl border border-line bg-surface p-6 shadow-card sm:px-8">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-sm font-semibold">Extras opcionales</h2>
+        <h2 className="text-lg font-medium text-ink">Extras opcionales</h2>
         {editable ? (
           <p className="text-xs text-accent">
             Marca los que quieras: el total de abajo se actualiza solo.
           </p>
         ) : (
-          <p className="text-xs text-muted">Esto es lo que quedó marcado.</p>
+          <p className="text-sm text-muted">Esto es lo que quedó marcado</p>
         )}
       </div>
 
@@ -92,7 +92,7 @@ export function Extras({
                   <span className={`block text-sm ${selected ? 'font-medium' : ''}`}>
                     {extra.name}
                   </span>
-                  <span className="num block text-2xs text-muted">
+                  <span className="num block text-xs text-muted">
                     {`${formatQuantity(extra.quantity)} ${UNIT_LABELS[extra.unit]} × ${formatEuros(extra.unitPrice)}`}
                     {/* Without it, 4 × 175,25 € reads 630,90 € and the sum does not add up. */}
                     {extra.discountPct ? ` − ${formatPercent(extra.discountPct)} dto.` : ''}
@@ -110,7 +110,7 @@ export function Extras({
         })}
       </ul>
 
-      <p className="flex items-baseline justify-between pt-3 text-xs text-muted">
+      <p className="flex items-baseline justify-between pt-3 text-sm text-muted">
         {chosen.size === 0
           ? 'Ningún extra marcado'
           : chosen.size === 1

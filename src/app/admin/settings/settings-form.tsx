@@ -1,9 +1,10 @@
 'use client'
 
-import { useActionState, useId, useState, type ReactNode } from 'react'
+import { useActionState, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { idleState, type ActionState } from '@/app/admin/action-state'
-import { FIELD_CLASS } from '@/app/admin/price-book/ui'
+import { FormSection } from '@/app/admin/form-section'
+import { HEADER_PRIMARY_BUTTON_CLASS } from '@/app/admin/price-book/ui'
 import { VatField } from '@/app/admin/quotes/vat-field'
 import type { CompanySettings } from '@/lib/settings/queries'
 import { updateCompanySettings } from './actions'
@@ -57,16 +58,12 @@ const ERROR_KEY: Record<TextKey, string> = {
   quote_footer: 'quoteFooter',
 }
 
-function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-  return (
-    <section className="grid gap-4 border-b border-line-soft py-6 last:border-0 md:grid-cols-[16rem_1fr]">
-      <div>
-        <h2 className="text-sm font-semibold">{title}</h2>
-        <p className="pt-1 text-xs leading-5 text-muted">{description}</p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
-    </section>
-  )
+/** A box on this form: one height, one radius, the border carrying the error. */
+const FIELD_CLASS =
+  'w-full rounded-lg border bg-surface px-3 text-sm text-ink placeholder:text-faint transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
+
+function fieldClass(error: unknown, extra = 'h-9'): string {
+  return `${FIELD_CLASS} ${extra} ${error ? 'border-danger' : 'border-line'}`
 }
 
 /**
@@ -124,14 +121,14 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
           inputMode={options.inputMode}
           aria-invalid={error ? true : undefined}
           aria-describedby={error || options.hint ? `${id}-note` : undefined}
-          className={`${FIELD_CLASS} h-9 ${error ? 'border-danger' : ''}`}
+          className={fieldClass(error)}
         />
         {error ? (
-          <p id={`${id}-note`} className="text-2xs text-danger">
+          <p id={`${id}-note`} className="text-xs text-danger">
             {error}
           </p>
         ) : options.hint ? (
-          <p id={`${id}-note`} className="text-2xs text-faint">
+          <p id={`${id}-note`} className="text-xs text-muted">
             {options.hint}
           </p>
         ) : null}
@@ -140,38 +137,38 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
   }
 
   return (
-    <form action={formAction} className="mx-auto w-full max-w-4xl px-6 pb-10">
-      <Section
+    <form action={formAction} className="w-full max-w-5xl px-4 pt-6 md:px-8 md:pt-8">
+      <FormSection
         title="Empresa"
-        description="Lo que encabeza cada presupuesto: en el PDF, en el enlace del cliente y en el correo."
+        description="Lo que encabeza cada presupuesto: en el PDF, en el enlace del cliente y en el correo"
       >
-        {field('trade_name', 'Nombre comercial', { required: true, maxLength: 120, placeholder: 'Piscinas Reus' })}
-        {field('tagline', 'Actividad', { maxLength: 200, placeholder: 'Construcción y mantenimiento de piscinas' })}
-      </Section>
+        {field('trade_name', 'Nombre comercial', { required: true, maxLength: 120, placeholder: 'Mi Empresa' })}
+        {field('tagline', 'Actividad', { maxLength: 200, placeholder: 'Reformas y mantenimiento' })}
+      </FormSection>
 
-      <Section
+      <FormSection
         title="Datos fiscales"
         description="Razón social y NIF/CIF del emisor. Salen bajo el nombre comercial en el PDF y en la página del cliente."
       >
-        {field('legal_name', 'Razón social', { maxLength: 200, placeholder: 'Piscinas Reus S.L.' })}
+        {field('legal_name', 'Razón social', { maxLength: 200, placeholder: 'Mi Empresa S.L.' })}
         {field('tax_id', 'NIF / CIF', {
           maxLength: 20,
           placeholder: 'B43123456',
           hint: 'Nueve letras y cifras. Los espacios y guiones se quitan solos.',
         })}
-        {field('address', 'Dirección', { maxLength: 200, placeholder: 'Carrer Major 1', wide: true })}
+        {field('address', 'Dirección', { maxLength: 200, placeholder: 'Calle Mayor 1', wide: true })}
         {field('postal_code', 'Código postal', { maxLength: 5, inputMode: 'numeric', placeholder: '43201' })}
-        {field('city', 'Localidad', { maxLength: 120, placeholder: 'Reus' })}
-        {field('province', 'Provincia', { maxLength: 120, placeholder: 'Tarragona' })}
-      </Section>
+        {field('city', 'Localidad', { maxLength: 120, placeholder: 'Localidad' })}
+        {field('province', 'Provincia', { maxLength: 120, placeholder: 'Provincia' })}
+      </FormSection>
 
-      <Section title="Contacto" description="Para que el cliente sepa a quién llamar o escribir.">
+      <FormSection title="Contacto" description="Para que el cliente sepa a quién llamar o escribir">
         {field('phone', 'Teléfono', { maxLength: 40, inputMode: 'tel', placeholder: '977 00 00 00' })}
-        {field('email', 'Correo', { maxLength: 200, inputMode: 'email', placeholder: 'hola@piscinasreus.es' })}
-        {field('website', 'Web', { maxLength: 200, inputMode: 'url', placeholder: 'piscinasreus.es', wide: true })}
-      </Section>
+        {field('email', 'Correo', { maxLength: 200, inputMode: 'email', placeholder: 'hola@miempresa.es' })}
+        {field('website', 'Web', { maxLength: 200, inputMode: 'url', placeholder: 'miempresa.es', wide: true })}
+      </FormSection>
 
-      <Section
+      <FormSection
         title="IVA"
         description="El tipo con el que nace cada presupuesto nuevo. Cada presupuesto guarda el suyo y se puede cambiar en 'Datos': cambiar esto no toca los que ya existen."
       >
@@ -182,11 +179,11 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
           label="IVA por defecto"
           hint="Cualquier porcentaje; vacío, sin IVA. Los precios del tarifario son siempre sin IVA."
         />
-      </Section>
+      </FormSection>
 
-      <Section
+      <FormSection
         title="Presupuestos"
-        description="La letra pequeña que cierra cada página del PDF y la página del cliente."
+        description="La letra pequeña que cierra cada página del PDF y la página del cliente"
       >
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label htmlFor={footerId} className="text-xs font-medium">
@@ -200,13 +197,17 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
             rows={3}
             maxLength={600}
             aria-invalid={fields.quoteFooter ? true : undefined}
-            className={`${FIELD_CLASS} py-2 ${fields.quoteFooter ? 'border-danger' : ''}`}
+            className={fieldClass(fields.quoteFooter, 'py-2')}
           />
-          {fields.quoteFooter ? <p className="text-2xs text-danger">{fields.quoteFooter}</p> : null}
+          {fields.quoteFooter ? <p className="text-xs text-danger">{fields.quoteFooter}</p> : null}
         </div>
-      </Section>
+      </FormSection>
 
-      <div className="flex items-center gap-3 pt-4">
+      {/*
+        The one primary on the screen, kept in reach: the bar sticks to the foot
+        of the scrolling page, so the form can be saved from any section.
+      */}
+      <div className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-canvas py-4">
         {state.error && Object.keys(fields).length === 0 ? (
           <p role="alert" className="text-xs text-danger">
             {state.error}
@@ -214,14 +215,10 @@ export function SettingsForm({ settings }: { settings: CompanySettings }) {
         ) : null}
         {Object.keys(fields).length > 0 ? (
           <p role="alert" className="text-xs text-danger">
-            Revisa los campos marcados.
+            Revisa los campos marcados
           </p>
         ) : null}
-        <button
-          type="submit"
-          disabled={pending}
-          className="ml-auto flex h-9 items-center rounded-md border border-ink bg-ink px-4 text-sm font-medium text-canvas hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
-        >
+        <button type="submit" disabled={pending} className={`${HEADER_PRIMARY_BUTTON_CLASS} ml-auto`}>
           {pending ? 'Guardando…' : 'Guardar ajustes'}
         </button>
       </div>

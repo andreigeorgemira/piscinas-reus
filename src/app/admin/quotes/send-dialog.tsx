@@ -6,6 +6,11 @@ import { toast } from 'sonner'
 import { idleState } from '@/app/admin/action-state'
 import { sendQuoteToClient, type SendQuoteState } from './actions'
 
+const BUTTON_CLASS =
+  'flex h-9 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60'
+const SECONDARY_BUTTON_CLASS = `${BUTTON_CLASS} border-line bg-surface text-ink hover:bg-surface-hover`
+const PRIMARY_BUTTON_CLASS = `${BUTTON_CLASS} border-primary bg-primary text-primary-ink hover:border-primary-hover hover:bg-primary-hover`
+
 /** What the dialog needs to know about the quote it is about to send. */
 export type SendableQuote = {
   id: string
@@ -63,18 +68,18 @@ export function SendQuoteDialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-5 shadow-pop">
-          <DialogPrimitive.Title className="text-base font-semibold">
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] data-[state=open]:animate-[overlay-in_160ms_ease-out]" />
+        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface p-6 shadow-pop">
+          <DialogPrimitive.Title className="display text-xl wrap-anywhere text-ink">
             {resend ? `Reenviar ${quote.reference}` : `Enviar ${quote.reference}`}
           </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="pt-1 text-xs text-muted">
+          <DialogPrimitive.Description className="pt-1 text-sm wrap-anywhere text-muted">
             {quote.clientEmail
               ? `Va a ${quote.clientName} · ${quote.clientEmail}`
-              : 'Este presupuesto no tiene cliente con correo todavía.'}
+              : 'Este presupuesto no tiene cliente con correo todavía'}
           </DialogPrimitive.Description>
 
-          <form action={formAction} className="flex flex-col gap-3 pt-4">
+          <form action={formAction} className="flex flex-col gap-4 pt-5">
             <input type="hidden" name="id" value={quote.id} />
 
             <div className="flex flex-col gap-1.5">
@@ -87,10 +92,10 @@ export function SendQuoteDialog({
                 rows={3}
                 maxLength={2000}
                 placeholder="Te llamo el martes para concretar fechas."
-                className="rounded-md border border-line bg-surface px-2.5 py-2 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                className="resize-y rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
               />
-              <p className="text-2xs text-faint">
-                El correo lleva la referencia, el total, la validez y el enlace para firmar.
+              <p className="text-xs text-muted">
+                El correo lleva la referencia, el total, la validez y el enlace para firmar
               </p>
             </div>
 
@@ -104,14 +109,14 @@ export function SendQuoteDialog({
                   readOnly
                   value={quote.publicUrl}
                   onFocus={(event) => event.currentTarget.select()}
-                  className="num h-9 flex-1 rounded-md border border-line bg-surface-sunk px-2.5 text-xs text-muted"
+                  className="num h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface-sunk px-3 text-sm text-ink-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
                 />
                 <CopyButton url={quote.publicUrl} />
               </div>
               {!resend ? (
-                <p className="text-2xs text-faint">
+                <p className="text-xs text-muted">
                   El enlace empieza a funcionar cuando se envía: enviar marca el presupuesto como
-                  enviado y congela sus líneas.
+                  enviado y congela sus líneas
                 </p>
               ) : null}
             </div>
@@ -122,20 +127,13 @@ export function SendQuoteDialog({
               </p>
             ) : null}
 
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="flex justify-end gap-2 pt-2">
               <DialogPrimitive.Close asChild>
-                <button
-                  type="button"
-                  className="flex h-8 items-center rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink-soft hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
+                <button type="button" className={SECONDARY_BUTTON_CLASS}>
                   Cancelar
                 </button>
               </DialogPrimitive.Close>
-              <button
-                type="submit"
-                disabled={pending || !quote.clientEmail}
-                className="flex h-8 items-center rounded-md border border-ink bg-ink px-3 text-xs font-medium text-canvas hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
-              >
+              <button type="submit" disabled={pending || !quote.clientEmail} className={PRIMARY_BUTTON_CLASS}>
                 {pending ? 'Enviando…' : resend ? 'Reenviar correo' : 'Enviar al cliente'}
               </button>
             </div>
@@ -169,17 +167,18 @@ export function CopyButton({ url, label = 'Copiar' }: { url: string; label?: str
           toast.error('El navegador no ha dejado copiar. Selecciona el enlace y cópialo a mano.')
         }
       }}
-      className="flex h-9 items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className={`${SECONDARY_BUTTON_CLASS} shrink-0`}
     >
       <svg
-        width="13"
-        height="13"
+        width="16"
+        height="16"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
+        className="shrink-0 text-muted"
         aria-hidden="true"
       >
         {copied ? (

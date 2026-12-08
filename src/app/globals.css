@@ -1,7 +1,15 @@
 @import "tailwindcss";
 
 /*
- * Direction A ("Taller"), chosen 2026-09-11: a dense, neutral tool.
+ * Direction B ("Oficina"), chosen 2026-12-06, replacing the white-and-navy
+ * Direction A. A quoting office for any trade: a stone-grey desk, white
+ * paper, one teal ink. Nothing in it belongs to a trade -- the company's
+ * identity comes from its settings. The chrome is three neutral steps -- the
+ * shell the sidebar sits on, the canvas inside the content panel, the white
+ * of a card -- and the teal is spent on the few things that matter: the primary
+ * action, what is selected, and the one figure a screen is about. Colour for
+ * meaning only beyond that (the quote statuses, success, warning, danger).
+ * Dark mode is the same idea in graphite, with the teal lifted to read on it.
  *
  * THREE theme states, not two. `:root` carries light. The media query picks
  * dark up for anyone whose system says so, but only while they have not
@@ -14,111 +22,110 @@
  * will drift the first time the palette moves.
  */
 :root {
-  --canvas: #f6f7f9;
+  --canvas: #fafaf9;
   --surface: #ffffff;
-  --surface-sunk: #f1f3f5;
-  --surface-hover: #f6f7f9;
-  --line: #e3e6ea;
-  --line-soft: #eef0f3;
-
-  --ink: #16181d;
-  --ink-soft: #3d424b;
-  --muted: #6b7280;
-  --faint: #9aa1ab;
-
-  /* The sidebar is dark in both themes: it is the frame, not the page. */
-  --shell: #14161a;
-  --shell-line: #24272e;
-  --shell-active: #24272e;
-  --shell-ink: #f7f8f9;
-  --shell-muted: #9aa1ab;
-  --shell-faint: #5b616b;
-
-  --accent: #2563eb;
-  --accent-soft: #eff4ff;
+  --surface-sunk: #f3f3f0;
+  --surface-hover: #f5f5f2;
+  --line: #e4e3de;
+  --line-soft: #eeede9;
+  --ink: #1b1b18;
+  --ink-soft: #46453f;
+  --muted: #6b6a63;
+  --faint: #87857e;
+  --shell: #efefeb;
+  --shell-line: #e0dfda;
+  --shell-active: #ffffff;
+  --shell-ink: #1b1b18;
+  --shell-muted: #5c5b55;
+  --shell-faint: #8a8881;
+  --shell-accent: #0c6a6f;
+  --accent: #0c6a6f;
+  --accent-soft: #e6f1f0;
   --accent-ink: #ffffff;
-
-  --danger: #b91c1c;
-  --danger-soft: #fef2f2;
-  --success: #15803d;
-  --success-soft: #ecfdf5;
-  --warn: #a16207;
-  --warn-soft: #fef7e6;
-
-  --shadow-card: 0 1px 2px rgb(16 18 22 / 0.06), 0 1px 1px rgb(16 18 22 / 0.04);
-  --shadow-pop: 0 8px 24px rgb(16 18 22 / 0.12), 0 2px 6px rgb(16 18 22 / 0.08);
+  --primary: #0c6a6f;
+  --primary-hover: #0a5b5f;
+  --primary-ink: #ffffff;
+  --danger: #c2321f;
+  --danger-soft: #fcefec;
+  --success: #1d7a45;
+  --success-soft: #eaf5ee;
+  --warn: #9a5b0b;
+  --warn-soft: #fbf3e4;
+  --shadow-card: 0 1px 2px rgb(27 27 24 / 0.05);
+  --shadow-pop: 0 8px 24px rgb(27 27 24 / 0.08), 0 1px 3px rgb(27 27 24 / 0.06);
+  --shadow-paper: 0 1px 2px rgb(27 27 24 / 0.06), 0 12px 32px -8px rgb(27 27 24 / 0.14);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --canvas: #0c0d10;
-    --surface: #15171b;
-    --surface-sunk: #1b1e23;
-    --surface-hover: #1b1e23;
-    --line: #262a31;
-    --line-soft: #1f2229;
-
-    --ink: #f2f4f6;
-    --ink-soft: #c9ced6;
-    --muted: #99a0aa;
-    --faint: #6d747e;
-
-    --shell: #0a0b0d;
-    --shell-line: #22252b;
-    --shell-active: #22252b;
-    --shell-ink: #f2f4f6;
-    --shell-muted: #99a0aa;
-    --shell-faint: #5b616b;
-
-    --accent: #60a5fa;
-    --accent-soft: #152034;
-    --accent-ink: #0a0b0d;
-
-    --danger: #f87171;
-    --danger-soft: #2a1416;
-    --success: #4ade80;
-    --success-soft: #10231a;
-    --warn: #fbbf24;
-    --warn-soft: #2a2211;
-
+    --canvas: #151514;
+    --surface: #1b1b1a;
+    --surface-sunk: #121211;
+    --surface-hover: #222220;
+    --line: #2c2c29;
+    --line-soft: #242422;
+    --ink: #ecece8;
+    --ink-soft: #b9b8b2;
+    --muted: #93928b;
+    --faint: #73726c;
+    --shell: #0f0f0e;
+    --shell-line: #232321;
+    --shell-active: #1f1f1d;
+    --shell-ink: #ecece8;
+    --shell-muted: #a3a29c;
+    --shell-faint: #6f6e69;
+    --shell-accent: #5fc2bc;
+    --accent: #5fc2bc;
+    --accent-soft: #15302e;
+    --accent-ink: #0b1514;
+    --primary: #ecece8;
+    --primary-hover: #d5d5d0;
+    --primary-ink: #151514;
+    --danger: #f0756b;
+    --danger-soft: #2b1714;
+    --success: #4cc38a;
+    --success-soft: #12251b;
+    --warn: #e3ad4f;
+    --warn-soft: #2a2113;
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+    --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+    --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
   }
 }
 
 :root[data-theme="dark"] {
-  --canvas: #0c0d10;
-  --surface: #15171b;
-  --surface-sunk: #1b1e23;
-  --surface-hover: #1b1e23;
-  --line: #262a31;
-  --line-soft: #1f2229;
-
-  --ink: #f2f4f6;
-  --ink-soft: #c9ced6;
-  --muted: #99a0aa;
-  --faint: #6d747e;
-
-  --shell: #0a0b0d;
-  --shell-line: #22252b;
-  --shell-active: #22252b;
-  --shell-ink: #f2f4f6;
-  --shell-muted: #99a0aa;
-  --shell-faint: #5b616b;
-
-  --accent: #60a5fa;
-  --accent-soft: #152034;
-  --accent-ink: #0a0b0d;
-
-  --danger: #f87171;
-  --danger-soft: #2a1416;
-  --success: #4ade80;
-  --success-soft: #10231a;
-  --warn: #fbbf24;
-  --warn-soft: #2a2211;
-
+  --canvas: #151514;
+  --surface: #1b1b1a;
+  --surface-sunk: #121211;
+  --surface-hover: #222220;
+  --line: #2c2c29;
+  --line-soft: #242422;
+  --ink: #ecece8;
+  --ink-soft: #b9b8b2;
+  --muted: #93928b;
+  --faint: #73726c;
+  --shell: #0f0f0e;
+  --shell-line: #232321;
+  --shell-active: #1f1f1d;
+  --shell-ink: #ecece8;
+  --shell-muted: #a3a29c;
+  --shell-faint: #6f6e69;
+  --shell-accent: #5fc2bc;
+  --accent: #5fc2bc;
+  --accent-soft: #15302e;
+  --accent-ink: #0b1514;
+  --primary: #ecece8;
+  --primary-hover: #d5d5d0;
+  --primary-ink: #151514;
+  --danger: #f0756b;
+  --danger-soft: #2b1714;
+  --success: #4cc38a;
+  --success-soft: #12251b;
+  --warn: #e3ad4f;
+  --warn-soft: #2a2113;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+  --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.6);
 }
 
 /*
@@ -146,10 +153,14 @@
   --color-shell-ink: var(--shell-ink);
   --color-shell-muted: var(--shell-muted);
   --color-shell-faint: var(--shell-faint);
+  --color-shell-accent: var(--shell-accent);
 
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
 
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
@@ -160,14 +171,15 @@
 
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
+  --shadow-paper: var(--shadow-paper);
 
   /*
    * Dragging a catalogue row (price-book/item-dnd.tsx). The card lifts and
    * tilts a hair as it leaves the table; the row that lands holds the accent
    * tint for a beat, then lets it go. Both run under motion-safe only.
    */
-  --animate-ghost-lift: ghost-lift 180ms cubic-bezier(0.2, 0, 0, 1) both;
-  --animate-row-arrive: row-arrive 1.6s cubic-bezier(0.2, 0, 0, 1);
+  --animate-ghost-lift: ghost-lift 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-row-arrive: row-arrive 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 
   @keyframes ghost-lift {
     from {
@@ -188,26 +200,39 @@
     }
   }
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-interface);
+  --font-display: var(--font-newsreader);
   --font-mono: var(--font-geist-mono);
 
   /*
-   * A six-step type scale, replacing the twelve arbitrary pixel values this
-   * screen had grown. Nothing outside this list is a legal text size: that
-   * is what makes a dense interface read as ordered rather than as noise.
+   * The type scale. Nothing outside this list is a legal text size: that is
+   * what makes a dense interface read as ordered rather than as noise.
+   * Hierarchy comes from size and colour; weights stay at 400 and 500, with
+   * 600 kept for the rare figure that has to carry a whole card. The three
+   * smallest sizes open up a hair: Instrument Sans is spaced for display, and
+   * at 11-13px that reads as cramped.
    */
-  --text-2xs: 0.6875rem;      /* 11px - table headers, chips, meta */
+  --text-2xs: 0.6875rem;      /* 11px - chips, counts, the smallest meta */
   --text-2xs--line-height: 1rem;
-  --text-xs: 0.75rem;         /* 12px - secondary text, controls */
+  --text-2xs--letter-spacing: 0.015em;
+  --text-xs: 0.75rem;         /* 12px - secondary text, table headers, controls */
   --text-xs--line-height: 1.125rem;
+  --text-xs--letter-spacing: 0.01em;
   --text-sm: 0.8125rem;       /* 13px - table body, the default */
   --text-sm--line-height: 1.25rem;
-  --text-base: 0.875rem;      /* 14px - form fields, prose */
+  --text-sm--letter-spacing: 0.005em;
+  --text-base: 0.875rem;      /* 14px - nav, prose */
   --text-base--line-height: 1.375rem;
-  --text-lg: 0.9375rem;       /* 15px - page title */
-  --text-lg--line-height: 1.375rem;
-  --text-xl: 1.125rem;        /* 18px - the sign-in screen only */
-  --text-xl--line-height: 1.5rem;
+  --text-lg: 1rem;            /* 16px - section titles */
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;         /* 20px - dialog titles */
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.625rem;       /* 26px - page titles, in the display face */
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 2.25rem;        /* 36px - the figure a screen is about */
+  --text-3xl--line-height: 2.5rem;
+  --text-4xl: 3rem;           /* 48px - sign-in and document headlines */
+  --text-4xl--line-height: 1.05;
 }
 
 html {
@@ -229,17 +254,45 @@ html[data-theme="dark"] {
 body {
   background: var(--canvas);
   color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /*
- * Money and quantities are read down a column, so they are set in the mono
- * face with tabular figures: the digits line up and a price that is an order
- * of magnitude out is visible without reading it.
+ * The style longhand, not the `text-wrap` shorthand: these rules sit outside
+ * any layer, so the shorthand's wrap mode beat Tailwind's `truncate` and long
+ * titles wrapped instead of ending in an ellipsis.
+ */
+h1,
+h2,
+h3 {
+  text-wrap-style: balance;
+}
+
+p {
+  text-wrap-style: pretty;
+}
+
+/* A tactile press on every real button, quiet enough not to distract. */
+button:not(:disabled):active {
+  transform: translateY(0.5px);
+}
+
+/*
+ * Money and quantities are read down a column, so they are set with tabular
+ * figures: the digits line up and a price that is an order of magnitude out is
+ * visible without reading it. The sans face, not the mono one: the mono made
+ * every screen read like a terminal, and tabular-nums is what does the work.
  */
 .num {
-  font-family: var(--font-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "zero" 1;
+  font-feature-settings: "tnum" 1, "zero" 1;
+}
+
+/* Codes and references, where a monospace face genuinely helps the eye. */
+.code {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.92em;
   letter-spacing: -0.01em;
 }
 
@@ -292,5 +345,82 @@ html[data-dragging] table {
   --info-text: var(--accent);
   --info-border: color-mix(in oklab, var(--accent) 35%, transparent);
 
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --border-radius: 10px;
+  font-family: var(--font-interface), ui-sans-serif, system-ui, sans-serif;
 }
+
+[data-sonner-toaster] [data-sonner-toast] {
+  box-shadow: var(--shadow-pop);
+}
+
+/*
+ * Dialogs, menus and popovers arrive instead of appearing: a short fade with a
+ * hint of scale, from the side they open on. `scale` rather than `transform`,
+ * because Tailwind 4 positions the dialogs with the separate `translate`
+ * property and the two must not overwrite each other. Leaving is instant, as
+ * Radix unmounts closed content.
+ */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+[role="dialog"][data-state="open"],
+[role="alertdialog"][data-state="open"],
+[data-radix-popper-content-wrapper] > [data-state="open"] {
+  animation: surface-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [role="dialog"][data-state="open"],
+  [role="alertdialog"][data-state="open"],
+  [data-radix-popper-content-wrapper] > [data-state="open"] {
+    animation: none;
+  }
+
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
+
+/* The company mark: its initials in ink, inverted in dark mode. */
+.brand-mark {
+  background-color: var(--ink);
+  color: var(--canvas);
+}
+
+/*
+ * The display face, for page titles and the figures a document is about.
+ * Newsreader's optical size follows the type size, so a 26px title gets the
+ * sturdier cut and a 48px headline the finer one without anyone choosing.
+ */
+.display {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/*
+ * The leader: the dotted rule a printed quote runs between a concept and its
+ * price. It is this product's one ornament -- wherever a label meets an
+ * amount across open space, the eye follows dots, not a gap. Put it on an
+ * empty flex-1 span between the two.
+ */
+.leader {
+  flex: 1 1 auto;
+  min-width: 1.5rem;
+  height: 1em;
+  border-bottom: 1px dotted color-mix(in oklab, var(--ink) 30%, transparent);
+  margin: 0 0.5rem;
+  translate: 0 -0.2em;
+}
+

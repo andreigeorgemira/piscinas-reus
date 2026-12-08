@@ -27,10 +27,11 @@ export function QuoteTotalsBar({ totals, summary }: { totals: Totals; summary: s
     // is not a landmark, and this bar is what staff (and the tests) look for.
     <section
       aria-label="Totales del presupuesto"
-      className="flex h-16 shrink-0 items-center gap-6 border-t border-line bg-surface px-6"
+      className="flex h-16 shrink-0 items-end gap-6 overflow-x-auto border-t border-line bg-surface px-4 pb-3 md:px-8 [&>*]:shrink-0"
     >
-      {/* What the bar is counting, at the end the numbers leave free. */}
-      <span className="num mr-auto text-xs text-muted">{summary}</span>
+      {/* What the bar is counting, at the end the numbers leave free. On a
+          phone the room goes to the figures instead. */}
+      <span className="num mr-auto hidden pb-0.5 text-xs text-muted sm:block">{summary}</span>
 
       <Figure label="Base" value={formatEuros(totals.baseTotal)} />
 
@@ -47,37 +48,51 @@ export function QuoteTotalsBar({ totals, summary }: { totals: Totals; summary: s
         <Figure label="Extras marcados" value={formatEuros(totals.selectedExtrasTotal)} />
       ) : null}
 
-      <div className="flex items-center gap-4 border-l border-line pl-6">
-        <Figure label="Coste" value={formatEuros(totals.costTotal)} tone="muted" />
+      {/* Green would say nothing on a margin that is simply there; red on a
+          margin below zero says the quote sells at a loss. */}
+      <div className="flex items-end gap-4 border-l border-line-soft pl-6">
+        <Figure label="Coste" value={formatEuros(totals.costTotal)} />
         <Figure
           label="Margen"
           value={formatEuros(totals.margin)}
-          tone={totals.margin < 0 ? 'danger' : 'success'}
+          tone={totals.margin < 0 ? 'danger' : 'plain'}
         />
         <Tooltip label="El coste y el margen no salen en el PDF ni en el enlace del cliente.">
           <span
             tabIndex={0}
             role="note"
             aria-label="El coste y el margen no salen en el PDF ni en el enlace del cliente."
-            className="flex size-4 shrink-0 cursor-default items-center justify-center rounded-full border border-line text-[9px] font-semibold text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mb-0.5 flex size-5 shrink-0 cursor-default items-center justify-center rounded-md text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            i
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="5.6" />
+              <path d="M8 7.4v3.4" />
+              <path d="M8 5.2h.01" />
+            </svg>
           </span>
         </Tooltip>
       </div>
 
       {totals.vatRate !== null ? (
-        <Figure label={`IVA ${formatVatRate(totals.vatRate)}`} value={formatEuros(totals.vatTotal)} tone="muted" />
+        <Figure label={`IVA ${formatVatRate(totals.vatRate)}`} value={formatEuros(totals.vatTotal)} />
       ) : null}
 
-      <div className="flex h-11 items-center gap-3 rounded-lg border border-line bg-surface-sunk px-4">
-        <span className="flex flex-col text-xs font-medium text-ink-soft">
-          Total
-          <span className="text-[10px] font-normal text-faint">
-            {totals.vatRate === null ? 'sin IVA' : 'con IVA'}
-          </span>
+      {/* The one figure the screen is about: in the display face, first on a
+          phone where the rest has to be scrolled to. */}
+      <div className="flex flex-col pl-2 max-sm:order-first max-sm:pl-0">
+        <span className="text-xs text-muted">
+          {totals.vatRate === null ? 'Total sin IVA' : 'Total con IVA'}
         </span>
-        <span className="num text-xl font-semibold -tracking-[0.02em]">
+        <span className="display num text-2xl text-ink">
           {formatEuros(totals.vatRate === null ? totals.grandTotal : totals.totalWithVat)}
         </span>
       </div>
@@ -93,23 +108,16 @@ function Figure({
 }: {
   label: string
   value: string
-  tone?: 'plain' | 'muted' | 'success' | 'danger'
+  tone?: 'plain' | 'muted' | 'danger'
   note?: string
 }) {
-  const colour =
-    tone === 'muted'
-      ? 'text-muted'
-      : tone === 'success'
-        ? 'text-success'
-        : tone === 'danger'
-          ? 'text-danger'
-          : 'text-ink'
+  const colour = tone === 'muted' ? 'text-muted' : tone === 'danger' ? 'text-danger' : 'text-ink'
 
   return (
-    <div className="flex flex-col">
-      <span className="text-2xs font-medium tracking-[0.05em] text-faint uppercase">{label}</span>
-      <span className={`num text-sm font-medium ${colour}`}>{value}</span>
-      {note ? <span className="text-[10px] text-faint">{note}</span> : null}
+    <div className="flex flex-col pb-0.5">
+      <span className="text-xs text-muted">{label}</span>
+      <span className={`num text-base ${colour}`}>{value}</span>
+      {note ? <span className="text-2xs text-faint">{note}</span> : null}
     </div>
   )
 }

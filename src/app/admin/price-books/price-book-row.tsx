@@ -81,7 +81,7 @@ export function PriceBookRow({ book }: { book: PriceBook }) {
             onKeyDown={(event) => {
               if (event.key === 'Escape') setEditing(false)
             }}
-            className="flex flex-col gap-[3px]"
+            className="flex flex-col gap-1"
           >
             <input type="hidden" name="id" value={book.id} />
             <input
@@ -118,7 +118,7 @@ export function PriceBookRow({ book }: { book: PriceBook }) {
               aria-label="Guardar el tarifario"
               className={ICON_BUTTON_CLASS}
             >
-              <svg {...ICON_PROPS} strokeWidth={2}>
+              <svg {...ICON_PROPS}>
                 <path d="m3.2 8.4 3.2 3.2 6.4-6.8" />
               </svg>
             </button>
@@ -128,7 +128,7 @@ export function PriceBookRow({ book }: { book: PriceBook }) {
               aria-label="Cancelar"
               className={ICON_BUTTON_CLASS}
             >
-              <svg {...ICON_PROPS} strokeWidth={2}>
+              <svg {...ICON_PROPS}>
                 <path d="m4 4 8 8M12 4l-8 8" />
               </svg>
             </button>
@@ -151,12 +151,12 @@ export function PriceBookRow({ book }: { book: PriceBook }) {
             */}
             <Link
               href={`/admin/price-books/${book.id}`}
-              className="w-fit font-medium outline-none group-hover/row:text-accent after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+              className="w-fit max-w-full truncate text-ink outline-none transition-colors group-hover/row:text-accent after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
             >
               {book.name}
             </Link>
             {book.description ? (
-              <span className="truncate text-xs text-faint" title={book.description}>
+              <span className="truncate text-xs text-muted" title={book.description}>
                 {book.description}
               </span>
             ) : null}

@@ -1,10 +1,11 @@
 'use server'
 
+import { GONE_MESSAGE } from '@/app/admin/action-state'
 import { revalidatePath } from 'next/cache'
 import type { PostgrestError } from '@supabase/supabase-js'
 import type { ActionState } from '@/app/admin/action-state'
 import { readUuid } from '@/app/admin/form-values'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { readConcepts, syncPositions } from '@/lib/quotes/positions'
 import {
   firstIssue,
@@ -64,7 +65,7 @@ export async function toggleConcept(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const quoteId = readUuid(formData, 'quote_id')
   const conceptId = readUuid(formData, 'concept_id')
@@ -140,7 +141,7 @@ export async function duplicateLine(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   const quoteId = readUuid(formData, 'quote_id')
@@ -182,7 +183,7 @@ export async function addSectionLine(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const quoteId = readUuid(formData, 'quote_id')
   if (quoteId === null) return { error: INVALID_QUOTE }
@@ -225,7 +226,7 @@ export async function updateLine(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   const quoteId = readUuid(formData, 'quote_id')
@@ -237,7 +238,7 @@ export async function updateLine(
     return { error: firstIssue(parsed.error) }
   }
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from('quote_items')
     .update(quoteItemInputToRow(parsed.data))
     // Both ids, so a line id from one quote cannot be edited through another
@@ -245,10 +246,13 @@ export async function updateLine(
     // quote the form was rendered for.
     .eq('id', id)
     .eq('quote_id', quoteId)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidateQuote(quoteId)
   return { error: null }
@@ -265,7 +269,7 @@ export async function setLineKind(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   const quoteId = readUuid(formData, 'quote_id')
@@ -277,15 +281,18 @@ export async function setLineKind(
     return { error: 'Ese tipo de línea no existe.' }
   }
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from('quote_items')
     .update({ is_recommended: kind === 'optional' })
     .eq('id', id)
     .eq('quote_id', quoteId)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   revalidateQuote(quoteId)
   return { error: null }
@@ -295,22 +302,25 @@ export async function deleteLine(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase, companyId } = await requireStaff()
 
   const id = readUuid(formData, 'id')
   const quoteId = readUuid(formData, 'quote_id')
   if (id === null) return { error: INVALID_LINE }
   if (quoteId === null) return { error: INVALID_QUOTE }
 
-  const { error } = await supabase
+  const { data: changed, error } = await supabase
     .from('quote_items')
     .delete()
     .eq('id', id)
     .eq('quote_id', quoteId)
+    .eq('company_id', companyId)
+    .select('id')
 
   if (error) {
     return { error: describeWriteError(error) }
   }
+  if (changed.length === 0) return { error: GONE_MESSAGE }
 
   await syncPositions(supabase, quoteId)
   revalidateQuote(quoteId)

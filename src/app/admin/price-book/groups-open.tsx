@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { HEADER_BUTTON_CLASS } from './ui'
 
 type Request = { token: number; open: boolean }
 
@@ -43,7 +44,7 @@ export function ToggleAllGroups() {
   const [collapsed, setCollapsed] = useState(false)
 
   return (
-    // Labelled, not an icon on its own: two chevrons at 15px read as a
+    // Labelled, not an icon on its own: two chevrons at 16px read as a
     // cross, and this is a control nobody will hover to find out.
     <button
       type="button"
@@ -51,18 +52,19 @@ export function ToggleAllGroups() {
         setAll(collapsed)
         setCollapsed(!collapsed)
       }}
-      className="flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink-soft transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className={HEADER_BUTTON_CLASS}
     >
       <svg
-        width="15"
-        height="15"
+        width="16"
+        height="16"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
+        className="shrink-0 text-muted"
       >
         {collapsed ? (
           // Chevrons pointing apart: this opens the groups back up.

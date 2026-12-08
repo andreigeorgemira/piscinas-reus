@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { LOCAL_ANON_KEY, LOCAL_URL, adminDb, createUser, resetDatabase, uniqueEmail } from './helpers/db'
+import { adminDb, anonDb, createClientUser, createUser, defaultCompanyId, LOCAL_ANON_KEY, LOCAL_URL, resetDatabase, uniqueEmail } from './helpers/db'
 
 beforeAll(resetDatabase)
 afterAll(resetDatabase)
@@ -36,6 +36,18 @@ async function createUserWithMetadata(
 }
 
 describe('account linking', () => {
+  it('refuses a public sign-up: accounts come from invitations only', async () => {
+    // supabase/config.toml closes sign-ups; signing in with a password must
+    // still work, which every other test here relies on.
+    const { data, error } = await anonDb().auth.signUp({
+      email: uniqueEmail('self-signup'),
+      password: 'test-password-123',
+    })
+
+    expect(error).not.toBeNull()
+    expect(data.user).toBeNull()
+  })
+
   it('creates a profile with the client role', async () => {
     const { id } = await createUser(uniqueEmail('newcomer'))
     const { data } = await adminDb().from('profiles').select().eq('id', id).single()
@@ -43,7 +55,7 @@ describe('account linking', () => {
   })
 
   it('lets current_client_id resolve the linked record', async () => {
-    const { id, db } = await createUser(uniqueEmail('resolver'))
+    const { id, db } = await createClientUser(uniqueEmail('resolver'))
     const { data: client } = await adminDb()
       .from('clients')
       .select()
@@ -54,18 +66,18 @@ describe('account linking', () => {
     expect(data).toBe(client!.id)
   })
 
-  it('creates a client row for a brand new registration', async () => {
-    const email = uniqueEmail('fresh')
-    const { id } = await createUser(email)
-    const { data } = await adminDb().from('clients').select().eq('user_id', id).single()
-    expect(data!.email.toLowerCase()).toBe(email.toLowerCase())
+  it('creates no client row for a brand new registration', async () => {
+    // Many companies use the product: a person who confirms an account on
+    // their own is nobody's client until a company writes them down (0021).
+    const { id } = await createUser(uniqueEmail('fresh'))
+    const { data } = await adminDb().from('clients').select().eq('user_id', id)
+    expect(data).toEqual([])
   })
-
   it('adopts a client record that staff created earlier', async () => {
     const email = uniqueEmail('quoted-first')
     const { data: existing } = await adminDb()
       .from('clients')
-      .insert({ email, full_name: 'Presupuestado antes' })
+      .insert({ company_id: await defaultCompanyId(), email, full_name: 'Presupuestado antes' })
       .select()
       .single()
     expect(existing!.user_id).toBeNull()
@@ -83,7 +95,7 @@ describe('account linking', () => {
 
   it('matches the existing record regardless of letter case', async () => {
     const email = uniqueEmail('MixedCase')
-    await adminDb().from('clients').insert({ email: email.toUpperCase(), full_name: 'Mixta' })
+    await adminDb().from('clients').insert({ company_id: await defaultCompanyId(), email: email.toUpperCase(), full_name: 'Mixta' })
     const { id } = await createUser(email.toLowerCase())
     const { data } = await adminDb().from('clients').select().eq('user_id', id)
     expect(data).toHaveLength(1)
@@ -93,10 +105,11 @@ describe('account linking', () => {
     const email = uniqueEmail('history')
     const { data: client } = await adminDb()
       .from('clients')
-      .insert({ email, full_name: 'Con historial' })
+      .insert({ company_id: await defaultCompanyId(), email, full_name: 'Con historial' })
       .select()
       .single()
     await adminDb().from('quotes').insert({
+      company_id: await defaultCompanyId(),
       client_id: client!.id,
       reference: 'Q-2026-6001',
       title: 'Presupuesto anterior al registro',
@@ -134,7 +147,7 @@ describe('account linking', () => {
 
   it('does not steal a client already linked to somebody else', async () => {
     const email = uniqueEmail('taken')
-    const first = await createUser(email)
+    const first = await createClientUser(email)
     const { data: before } = await adminDb().from('clients').select().eq('user_id', first.id).single()
 
     // A second account cannot exist for the same email in Supabase auth, so
@@ -142,6 +155,27 @@ describe('account linking', () => {
     const { data: all } = await adminDb().from('clients').select().eq('email', email)
     expect(all).toHaveLength(1)
     expect(all![0]!.id).toBe(before!.id)
+  })
+
+  it('still lets a person sign in when their new address matches a second record of the same company', async () => {
+    // Linked in the company as one address; the account then moves to another
+    // address that the same company also has written down, unlinked. A
+    // company links a person once, so the second record stays as it is -- and
+    // above all the sign-in, which runs the linking trigger, must not fail.
+    const before = uniqueEmail('antes')
+    const after = uniqueEmail('despues')
+    const { id } = await createClientUser(before)
+    await adminDb()
+      .from('clients')
+      .insert({ company_id: await defaultCompanyId(), email: after, full_name: 'Segunda ficha' })
+    const moved = await adminDb().auth.admin.updateUserById(id, { email: after, email_confirm: true })
+    expect(moved.error).toBeNull()
+
+    const session = await anonDb().auth.signInWithPassword({ email: after, password: 'test-password-123' })
+
+    expect(session.error).toBeNull()
+    const { data } = await adminDb().from('clients').select('user_id').eq('email', after).single()
+    expect(data!.user_id).toBeNull()
   })
 
   it('ignores an admin role claim in signup metadata', async () => {

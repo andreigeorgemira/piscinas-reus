@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js'
 import type { ActionState } from '@/app/admin/action-state'
 import { readUuid } from '@/app/admin/form-values'
-import { requireAdmin } from '@/lib/auth/require-admin'
+import { requireStaff } from '@/lib/auth/require-staff'
 import { syncPositions } from '@/lib/quotes/positions'
 import { isGroupDisplay, presentationOrder, type GroupSetting } from '@/lib/quotes/presentation'
 import { listQuoteItems } from '@/lib/quotes/queries'
@@ -115,7 +115,7 @@ async function settleGroups(
 
 /** Detailed, without prices, or only the total: what the client sees of one group. */
 export async function setGroupDisplay(_previous: ActionState, formData: FormData): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const quoteId = readUuid(formData, 'quote_id')
   if (quoteId === null) return { error: INVALID_QUOTE }
@@ -140,7 +140,7 @@ export async function setGroupDisplay(_previous: ActionState, formData: FormData
 
 /** One place up or down in the document. */
 export async function moveGroup(_previous: ActionState, formData: FormData): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const quoteId = readUuid(formData, 'quote_id')
   if (quoteId === null) return { error: INVALID_QUOTE }
@@ -181,7 +181,7 @@ export async function moveGroup(_previous: ActionState, formData: FormData): Pro
  * groups become one (rename_quote_group, 0019).
  */
 export async function renameGroup(_previous: ActionState, formData: FormData): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const quoteId = readUuid(formData, 'quote_id')
   if (quoteId === null) return { error: INVALID_QUOTE }
@@ -207,7 +207,7 @@ export async function renameGroup(_previous: ActionState, formData: FormData): P
 
 /** Files one line under another group, an existing one or one named here. */
 export async function moveLineToGroup(_previous: ActionState, formData: FormData): Promise<ActionState> {
-  const supabase = await requireAdmin()
+  const { supabase } = await requireStaff()
 
   const quoteId = readUuid(formData, 'quote_id')
   const lineId = readUuid(formData, 'line_id')

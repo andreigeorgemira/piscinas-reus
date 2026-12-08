@@ -68,3 +68,31 @@ describe('getSiteUrl', () => {
     expect(() => getSiteUrl()).toThrowError(/SITE_URL/)
   })
 })
+
+describe('getProductName', () => {
+  beforeEach(() => {
+    vi.resetModules()
+  })
+
+  it('falls back to the default product name when nothing is configured', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PRODUCT_NAME', '')
+
+    const { getProductName } = await import('./env')
+    const { DEFAULT_PRODUCT_NAME } = await import('./product')
+    expect(getProductName()).toBe(DEFAULT_PRODUCT_NAME)
+  })
+
+  it('returns the configured product name, trimmed', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PRODUCT_NAME', '  Folio  ')
+
+    const { getProductName } = await import('./env')
+    expect(getProductName()).toBe('Folio')
+  })
+
+  it('rejects a product name too long for a browser tab', async () => {
+    vi.stubEnv('NEXT_PUBLIC_PRODUCT_NAME', 'x'.repeat(41))
+
+    const { getProductName } = await import('./env')
+    expect(() => getProductName()).toThrowError(/NEXT_PUBLIC_PRODUCT_NAME/)
+  })
+})
